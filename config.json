@@ -1,0 +1,35 @@
+{
+  "_info": "Einstellungen für den Import. Neuen Yupoo-Verkäufer = neuer Eintrag in 'sellers'. Neues Google-Sheet = neuer Eintrag in 'sheets'.",
+  "codes": {
+    "litbuyInvite": "91IATYBA1",
+    "litbuyPromo": "DAMON",
+    "usfansRef": "DB40",
+    "usfansPromo": "DB40"
+  },
+  "usdToEur": 0.86,
+  "cnyToEur": 0.12,
+  "pauseMs": 1500,
+  "imageSize": 500,
+  "sellers": [
+    {
+      "name": "Acmeco",
+      "yupoo": "https://acmeco.x.yupoo.com",
+      "category": "shoes",
+      "exclude": "\\b(a?j|air ?jordan) ?1(?![0-9])|倒[勾钩]"
+    },
+    {
+      "name": "Yolo66",
+      "yupoo": "https://yolo66.x.yupoo.com",
+      "category": "shoes",
+      "exclude": "\\b(a?j|air ?jordan) ?1(?![0-9])|倒[勾钩]|children|童鞋"
+    }
+  ],
+  "sheets": [
+    {
+      "name": "Women",
+      "category": "women",
+      "url": "https://docs.google.com/spreadsheets/d/10fVufG3NCBy0yP5jq4ybDN1vNKCZHXrrycCOyAqGXE8/htmlview/sheet?headers=true&gid=1747146514",
+      "sections": ["Bestseller", "Schuhe", "Jacken", "Sweater", "Polo", "Kleider & Röcke", "Tops", "Shorts", "Hoodies", "Hosen", "T-Shirts", "Taschen", "Parfum", "Elektronik", "Accessoires"]
+    }
+  ]
+}

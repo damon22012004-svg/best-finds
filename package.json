@@ -1,0 +1,6 @@
+{
+  "name": "best-finds",
+  "private": true,
+  "type": "module",
+  "scripts": { "import": "node import.mjs", "test": "node test.mjs && node test-sheet.mjs" }
+}
