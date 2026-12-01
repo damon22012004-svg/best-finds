@@ -41,6 +41,7 @@
     const subs = ['Alle', ...new Set(women.map((p) => p.sub).filter(Boolean))];
     const wl = (wsub === 'Alle' ? women : women.filter((p) => p.sub === wsub)).slice(0, 12);
     const fresh = [...ALL].filter((p) => p.img).sort((a, b) => (b.firstSeen || '').localeCompare(a.firstSeen || '')).slice(0, 14);
+    const mine = ALL.filter((p) => p.mine && p.img);
     const rows = ORDER.filter((c) => c !== 'women').map((c) => [c, ALL.filter((p) => p.category === c)]).filter(([, l]) => l.length);
     return `<div class="hero"><div class="kicker">${S.agent} Best Finds</div>
       <h1>Die besten Finds.<br>Direkt über ${S.agent}.</h1>
@@ -51,6 +52,8 @@
       <a class="btn" href="#/k/women">Alle ansehen →</a></div>
       <div class="subs">${subs.map((s) => `<button class="chip ${s === wsub ? 'on' : ''}" data-wsub="${esc(s)}">${esc(s)}</button>`).join('')}</div>
       <div class="grid">${wl.map((p) => card(p)).join('')}</div></section>` : ''}
+    ${mine.length ? `<section class="row"><a class="tile" href="#/k/mine"><strong>Damons Orders</strong><small>${mine.length} Produkte, selbst bestellt</small><span>Alle ansehen</span></a>
+      <div class="scroll">${mine.slice(0, 14).map((p) => card(p)).join('')}</div></section>` : ''}
     <section id="finds"><h2 class="sec">Neu reingekommen</h2><div class="scroll">${fresh.map((p) => card(p, true)).join('')}</div></section>
     ${rows.map(([c, l]) => `<section class="row"><a class="tile" href="#/k/${c}"><strong>${CAT[c]}</strong><small>${l.length} Produkte</small><span>Alle ansehen</span></a>
       <div class="scroll">${l.filter((p) => p.img).slice(0, 14).map((p) => card(p)).join('')}</div></section>`).join('')}`;
@@ -72,7 +75,7 @@
     let body;
     if (r.startsWith('k/')) {
       const c = r.slice(2);
-      body = list(CAT[c] || c, ALL.filter((p) => p.category === c), c === 'women' ? (p) => p.sub || 'Sonstiges' : group);
+      body = c === 'mine' ? list('Damons Orders', ALL.filter((p) => p.mine), (p) => CAT[p.category] || 'Sonstiges') : list(CAT[c] || c, ALL.filter((p) => p.category === c), c === 'women' ? (p) => p.sub || 'Sonstiges' : group);
     } else if (r.startsWith('suche/')) {
       const q = decodeURIComponent(r.slice(6)).toLowerCase().trim();
       const words = q.split(/\s+/).filter(Boolean);
