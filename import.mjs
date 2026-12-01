@@ -220,7 +220,7 @@ async function litbuyInfo(platform, id) {
   try {
     const r = JSON.parse(txt || '{}').result;
     if (!r) return null;
-    return { img: r.mainImg || (r.imageList || [])[0] || '', cny: r.priceCNY ? Math.round(+r.priceCNY) : null, title: r.subject || '' };
+    return { img: r.mainImg || (r.imageList || [])[0] || '', cny: r.priceCNY ? Math.round(+r.priceCNY) : null, title: r.subject || '', shop: r.shopName || '' };
   } catch { return null; }
 }
 
@@ -294,6 +294,39 @@ async function main() {
   // Zeitlimit: danach keine neuen Alben mehr holen, sondern sauber speichern (GitHub bricht nach 6 h ab)
   const deadline = Date.now() + (cfg.maxRunMinutes || 150) * 60000;
   const timeUp = () => Date.now() > deadline;
+
+  // ---- Eigene Litbuy-Bestellungen (orders.txt: eine Zeile pro Produkt, w=weidian, t=taobao, a=1688) ----
+  const orderLines = (await fs.readFile(path.join(ROOT, 'orders.txt'), 'utf8').catch(() => '')).split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  if (orderLines.length) {
+    console.log(`\n== Meine Orders: ${orderLines.length} ==`);
+    const P = { w: 'weidian', t: 'taobao', a: '1688' };
+    let n = 0;
+    for (const line of orderLines) {
+      const platform = P[line[0]]; const id = line.slice(1);
+      if (!platform || !id) continue;
+      const key = `orders:${platform}:${id}`;
+      let c = cache[key];
+      if (!c) {
+        if (timeUp()) continue;
+        const info = await litbuyInfo(platform, id);
+        await sleep(400);
+        if (!info || !info.title) { cache[key] = { skip: true, reason: 'nicht bei Litbuy gefunden' }; continue; }
+        const file = `orders-${platform}-${id.replace(/[^\w-]/g, '').slice(-40)}.jpg`;
+        const img = info.img ? await saveImage(await get(info.img, { binary: true }), file, cfg.imageSize) : '';
+        const name = tidyName(info.title).slice(0, 120);
+        c = cache[key] = { name, cny: info.cny, ref: { platform, id }, cat: guessCategory(name, 'other'), img, shop: info.shop, firstSeen: new Date().toISOString().slice(0, 10) };
+        console.log(`  + [${c.cat}] ${name}`);
+        if (++n % 25 === 0) await fs.writeFile(CACHE, JSON.stringify(cache, null, 1));
+      }
+      if (c.skip) continue;
+      products.push({
+        id: key, seller: c.shop || 'Damons Orders', category: c.cat, brand: '', name: c.name, mine: true,
+        priceCny: c.cny, priceEur: c.cny ? Math.round(c.cny * cfg.cnyToEur) : null,
+        img: c.img, firstSeen: c.firstSeen, ...links(cfg, platform, id)
+      });
+    }
+  }
+
 
   for (const s of cfg.sellers) {
     console.log(`\n== ${s.name} ==`);
