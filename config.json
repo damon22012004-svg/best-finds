@@ -188,7 +188,7 @@
     }
   ],
   "maxAlbums": 400,
-  "maxNewPerRun": 80,
+  "maxNewPerRun": 400,
   "_spaeter": "Passwort-Kataloge CPRepsCN (123654) und Koala (markin520) brauchen noch Login-Unterstützung.",
-  "maxRunMinutes": 150
+  "maxRunMinutes": 300
 }
