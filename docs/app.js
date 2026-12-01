@@ -10,7 +10,7 @@
   let ALL = [], shown = PAGE, wsub = 'Alle', gsub = 'Alle';
 
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-  const price = (p) => (p.priceEur ? 'ca. ' + p.priceEur + ' €' : '');
+  const price = (p) => (p.priceUsd ? '$' + (+p.priceUsd).toFixed(2) : (p.priceEur ? 'ca. ' + p.priceEur + ' €' : ''));
   const group = (p) => { const m = p.name.match(/Air Jordan \d+/i); return m ? m[0] : (p.brand || p.sub || p.seller); };
   const isNew = (p) => p.firstSeen && (Date.now() - new Date(p.firstSeen)) / 864e5 < 7;
 
