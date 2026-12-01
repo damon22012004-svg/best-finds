@@ -7,7 +7,7 @@
       signup: 'https://litbuy.com/register?inviteCode=91IATYBA1', tag: 'Empfohlen',
       perks: ['Code DAMON für deinen Rabatt', 'Schneller Versand nach Deutschland', 'Alle Finds direkt verlinkt'] },
     { key: 'usfans', name: 'USFans', color: '#4D9FFF', ink: '#FFFFFF', code: 'DB40', site: ROOT + 'usfans/',
-      signup: 'https://www.usfans.com/?ref=DB40', tag: '',
+      signup: 'https://www.usfans.com/register?ref=DB40', tag: '',
       perks: ['Code DB40 für deinen Rabatt', 'Alle Finds direkt verlinkt'] }
   ];
   const here = (S.linkKey || 'litbuy');
