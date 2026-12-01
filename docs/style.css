@@ -57,3 +57,4 @@ footer{background:var(--card);border-top:1px solid var(--line)}
 footer .wrap{padding:40px 24px;display:flex;flex-wrap:wrap;gap:32px;justify-content:space-between}
 footer nav{display:flex;flex-direction:column;gap:10px;color:#D4D4D8}
 @media (max-width:640px){.tile{flex-basis:140px;min-height:240px}.tile strong{font-size:24px}.head{gap:12px}}
+.card em small.shop{display:block;font-style:normal;font-weight:400;font-size:11px;color:var(--muted)}

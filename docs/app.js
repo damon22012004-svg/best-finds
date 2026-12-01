@@ -10,7 +10,10 @@
   let ALL = [], shown = PAGE, wsub = 'Alle', gsub = 'Alle';
 
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-  const price = (p) => (p.priceUsd ? '$' + (+p.priceUsd).toFixed(2) : (p.priceEur ? 'ca. ' + p.priceEur + ' €' : ''));
+  // Angezeigter Preis: Originalpreis beim Verkäufer (Weidian/Taobao/1688) in ¥, zum echten Kurs in $ umgerechnet
+  const CNY_USD = 0.15;   // Mittelkurs Nov. 2026
+  const cnyOf = (p) => p.priceCny || (p.priceUsd ? p.priceUsd / 0.177 : null);   // Litbuy rechnet ca. 0,177 $/¥
+  const price = (p) => { const c = cnyOf(p); return c ? '$' + (c * CNY_USD).toFixed(2) + ' <small class="shop">Shoppreis ¥' + Math.round(c) + '</small>' : (p.priceEur ? 'ca. ' + p.priceEur + ' €' : ''); };
   const group = (p) => { const m = p.name.match(/Air Jordan \d+/i); return m ? m[0] : (p.brand || p.sub || p.seller); };
   const isNew = (p) => p.firstSeen && (Date.now() - new Date(p.firstSeen)) / 864e5 < 7;
 
