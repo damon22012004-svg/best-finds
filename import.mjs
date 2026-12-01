@@ -220,7 +220,7 @@ async function litbuyInfo(platform, id) {
   try {
     const r = JSON.parse(txt || '{}').result;
     if (!r) return null;
-    return { img: r.mainImg || (r.imageList || [])[0] || '', cny: r.priceCNY ? Math.round(+r.priceCNY) : null, title: r.subject || '', shop: r.shopName || '' };
+    return { img: r.mainImg || (r.imageList || [])[0] || '', cny: r.priceCNY ? Math.round(+r.priceCNY) : null, title: r.subject || '', shop: r.shopName || '', usd: r.priceUSD ? Math.round(+r.priceUSD * 100) / 100 : null };
   } catch { return null; }
 }
 
@@ -449,6 +449,33 @@ async function main() {
       });
     }
   }
+
+  // ---- Preise in Dollar direkt von Litbuy (so wie Litbuy sie anzeigt) ----
+  const priceEnd = deadline + (cfg.priceMinutes || 25) * 60000;   // passt noch ins GitHub-Zeitlimit
+  const maxAge = (cfg.priceMaxAgeDays || 14) * 864e5;
+  const todo = products.filter((p) => cache[p.id] && (!cache[p.id].usdDate || Date.now() - Date.parse(cache[p.id].usdDate) > maxAge))
+    .sort((a, b) => (cache[a.id].usdDate || '').localeCompare(cache[b.id].usdDate || ''));
+  console.log(`\n== Litbuy-Preise: ${todo.length} offen ==`);
+  let priced = 0;
+  for (const p of todo) {
+    if (Date.now() > priceEnd || priced >= (cfg.maxPriceLookups || 3000)) break;
+    const m = /\/product\/(\w+)\/([^?]+)/.exec(p.litbuy || '');
+    if (!m) continue;
+    const info = await litbuyInfo(m[1], decodeURIComponent(m[2]));
+    const c = cache[p.id];
+    c.usdDate = new Date().toISOString().slice(0, 10);
+    if (info && info.usd) c.usd = info.usd;
+    if (info && info.cny && !c.cny) c.cny = info.cny;
+    if (++priced % 200 === 0) { console.log(`  ${priced} Preise geholt`); await fs.writeFile(CACHE, JSON.stringify(cache, null, 1)); }
+    await sleep(250);
+  }
+  const rate = cfg.cnyToUsd || 0.177;
+  for (const p of products) {
+    const c = cache[p.id] || {};
+    const cny = p.priceCny || c.cny;
+    p.priceUsd = c.usd || (cny ? Math.round(cny * rate * 100) / 100 : (p.priceEur ? Math.round(p.priceEur / cfg.usdToEur) : null));
+  }
+  console.log(`${priced} Preise von Litbuy geholt, ${products.filter((p) => p.priceUsd).length} Produkte mit Preis`);
 
   await fs.writeFile(CACHE, JSON.stringify(cache, null, 1));
   await fs.writeFile(OUT, JSON.stringify({ updated: new Date().toISOString(), products }, null, 1));
