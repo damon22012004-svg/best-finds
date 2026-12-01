@@ -3,8 +3,8 @@
 (function () {
   const S = Object.assign({ agent: 'Litbuy', accent: '#FFD21F', base: './', code: 'DAMON', signup: '#', linkKey: 'litbuy' }, window.SITE || {});
   document.documentElement.style.setProperty('--accent', S.accent);
-  const CAT = { women: 'Women', shoes: 'Schuhe', jackets: 'Jacken', hoodies: 'Hoodies', pants: 'Hosen', tees: 'T-Shirts', acc: 'Accessoires' };
-  const ORDER = ['women', 'shoes', 'jackets', 'hoodies', 'pants', 'tees', 'acc'];
+  const CAT = { women: 'Women', shoes: 'Schuhe', jackets: 'Jacken', hoodies: 'Hoodies', pants: 'Hosen', tees: 'T-Shirts', acc: 'Caps & Accessoires', other: 'Sonstiges' };
+  const ORDER = ['women', 'shoes', 'jackets', 'hoodies', 'tees', 'pants', 'acc', 'other'];
   const PAGE = 48;
   const app = document.getElementById('app');
   let ALL = [], shown = PAGE, wsub = 'Alle', gsub = 'Alle';

@@ -175,20 +175,22 @@ async function get(url, { referer, binary = false, tries = 3 } = {}) {
   }
 }
 
-async function resolveWeidianId(link) {
-  const direct = link.match(/itemI[Dd]=(\d+)/);
-  if (direct) return direct[1];
+// Löst Shop-Links (Weidian-Kurzlink, Weidian, Taobao) zu {platform, id} auf.
+async function resolveRef(link) {
+  const known = productRef(link);
+  if (known) return known;
   let url = link;
   for (let hop = 0; hop < 6; hop++) {
     const res = await fetch(url, { redirect: 'manual', headers: { 'User-Agent': UA } }).catch(() => null);
     if (!res) return null;
     const loc = res.headers.get('location');
-    const m = (loc || '').match(/itemI[Dd]=(\d+)/);
-    if (m) return m[1];
-    if (loc) { url = new URL(loc, url).href; continue; }
+    if (loc) { const r = productRef(new URL(loc, url).href); if (r) return r; url = new URL(loc, url).href; continue; }
     const body = await res.text().catch(() => '');
-    const b = body.match(/itemI[Dd]=(\d+)/) || body.match(/"itemId"\s*:\s*"?(\d{8,})/);
-    return b ? b[1] : null;
+    const w = body.match(/weidian\.com\/item\.html\?itemI[Dd]=(\d+)/) || body.match(/itemI[Dd]=(\d{8,})/);
+    if (w) return { platform: 'weidian', id: w[1] };
+    const t = body.match(/item\.taobao\.com\/item\.htm\?[^"']*?id=(\d+)/) || body.match(/[?&]id=(\d{10,})/);
+    if (t && /tb\.cn|taobao/.test(url)) return { platform: 'taobao', id: t[1] };
+    return null;
   }
   return null;
 }
@@ -219,11 +221,28 @@ const links = (cfg, platform, id) => ({
   usfans: `https://www.usfans.com/product/${{ taobao: 1, '1688': 2, weidian: 3 }[platform] || 3}/${id}?ref=${cfg.codes.usfansRef}`
 });
 
+// Erkennt die Produktart aus Titel, Yupoo-Kategorie und Beschreibung (deutsch, englisch, chinesisch).
+const CAT_RULES = [
+  ['shoes', /\b(sneakers?|shoes?|trainers?|runners?|slides?|loafers?|boots?|clogs?|sandals?|jordan|aj ?\d|dunk|yeezy|air max|af1|b\d{2}\b|9060|samba|gazelle|speedcat)\b|鞋|靴/i],
+  ['jackets', /\b(jackets?|jacke|coats?|parka|puffer|down|vests?|weste|gilet|bomber|windbreaker|shell jacket|maya|softshell|fleece jacket)\b|外套|羽绒|夹克|大衣|马甲|冲锋衣|棉服/i],
+  ['hoodies', /\b(hoodies?|sweaters?|sweatshirts?|cardigans?|knit\w*|crewneck|pullover|zip[- ]?up|tracksuit|tech fleece)\b|卫衣|毛衣|针织|开衫/i],
+  ['pants', /\b(pants|jeans|joggers?|trousers|shorts|sweatpants|cargo)\b|裤/i],
+  ['tees', /\b(t-?shirts?|tees?|shirts?|polos?|long ?sleeves?|tank)\b|短袖|长袖|衬衫|T恤|polo/i],
+  ['acc', /\b(caps?|hats?|beanies?|belts?|bags?|wallets?|scarf|scarves|glasses|sunglasses|socks|underwear|boxers?|backpack|cardholder|necklace|bracelet|ring)\b|帽|包|眼镜|袜|内裤|皮带|围巾/i]
+];
+
+export function guessCategory(text, fallback) {
+  for (const [cat, re] of CAT_RULES) if (re.test(text || '')) return cat;
+  return fallback;
+}
+
 function toProduct(cfg, s, key, c) {
+  const ref = c.ref || { platform: 'weidian', id: c.weidianId };
   return {
-    id: key, seller: s.name, category: s.category, brand: c.brand, name: c.name,
+    id: key, seller: s.name, category: c.cat || (s.category === 'auto' ? 'other' : guessCategory(c.name, s.category)),
+    brand: c.brand, name: c.name,
     priceCny: c.cny, priceEur: c.cny ? Math.round(c.cny * cfg.cnyToEur) : null,
-    img: c.img, album: c.album, firstSeen: c.firstSeen || '', ...links(cfg, 'weidian', c.weidianId)
+    img: c.img, album: c.album, firstSeen: c.firstSeen || '', ...links(cfg, ref.platform, ref.id)
   };
 }
 
@@ -237,6 +256,9 @@ async function main() {
   await fs.mkdir(path.dirname(OUT), { recursive: true });
   const cache = JSON.parse(await fs.readFile(CACHE, 'utf8').catch(() => '{}'));
   const products = [];
+  // Zeitlimit: danach keine neuen Alben mehr holen, sondern sauber speichern (GitHub bricht nach 6 h ab)
+  const deadline = Date.now() + (cfg.maxRunMinutes || 150) * 60000;
+  const timeUp = () => Date.now() > deadline;
 
   for (const s of cfg.sellers) {
     console.log(`\n== ${s.name} ==`);
@@ -250,47 +272,52 @@ async function main() {
     const cats = parseCategories(first);
     const pages = parseTotalPages(first);
     let albums = parseAlbumList(first);
-    for (let p = 2; p <= pages; p++) {
+    for (let p = 2; p <= Math.min(pages, Math.ceil((s.maxAlbums || cfg.maxAlbums || 1e9) / 50) + 1); p++) {
       await sleep(cfg.pauseMs);
       const h = await get(s.yupoo + '/albums?page=' + p);
       if (h) albums.push(...parseAlbumList(h));
     }
-    albums = albums.filter((a, i, arr) => arr.findIndex((b) => b.id === a.id) === i);
+    albums = albums.filter((a, i, arr) => arr.findIndex((b) => b.id === a.id) === i).slice(0, s.maxAlbums || cfg.maxAlbums || Infinity);
     console.log(`${albums.length} Alben auf ${pages} Seiten`);
 
     let fresh = 0;
     for (const a of albums) {
       const key = s.name + ':' + a.id;
       const catName = cats[a.catId] || '';
-      if (exclude && exclude.test(a.title + ' ' + catName)) continue;
+      if (exclude && exclude.test((a.title + ' ' + catName).normalize('NFKC'))) continue;
       let c = cache[key];
       if (!c) {
-        if (fresh >= limit) continue;
+        if (timeUp() || fresh >= Math.min(limit, s.maxNewPerRun || cfg.maxNewPerRun || Infinity)) continue;
         fresh++;
         await sleep(cfg.pauseMs);
         const albumUrl = `${s.yupoo}/albums/${a.id}?uid=1`;
         const html = await get(albumUrl, { referer: s.yupoo + '/' });
         const desc = html ? parseAlbumDescription(html) : { text: '', links: [] };
         if (exclude && exclude.test(desc.text)) { cache[key] = { skip: true }; continue; }
-        let weidianId = null;
-        for (const l of desc.links) { weidianId = await resolveWeidianId(l); if (weidianId) break; }
-        if (!weidianId) { cache[key] = { skip: true, reason: 'kein Shop-Link' }; continue; }
+        let ref = null;
+        for (const l of desc.links) { ref = await resolveRef(l); if (ref) break; }
+        if (!ref) { cache[key] = { skip: true, reason: 'kein Shop-Link' }; continue; }
         const brand = brandFrom(catName);
-        const name = cleanName(a.title, desc.text, brand);
+        const name = cleanName(a.title, desc.text, brand) || catName.normalize('NFKC');
         const cny = parsePriceCny(a.title);
+        // Kategorie: bei festen Schuh-Verkäufern Schuhe, ausser es ist eindeutig Kleidung; sonst automatisch
+        const raw = `${a.title} ${catName.normalize('NFKC')} ${desc.text}`;
+        const cat = s.category === 'auto' ? guessCategory(raw, s.defaultCategory || 'other') : guessCategory(/cloth/i.test(catName.normalize('NFKC')) ? raw : '', s.category);
+        if ((s.skipCategories || []).includes(cat)) { cache[key] = { skip: true, reason: 'Kategorie ' + cat }; continue; }
         // Bild: erst Yupoo-Cover (mit Referer), sonst erstes Bild der Weidian-Seite
         const file = `${s.name.toLowerCase()}-${a.id}.jpg`;
         let img = a.cover ? await get(a.cover, { referer: s.yupoo + '/', binary: true }) : null;
-        if (!img || img.length < 5000) {
-          const w = await weidianImage(weidianId);
+        if ((!img || img.length < 5000) && ref.platform === 'weidian') {
+          const w = await weidianImage(ref.id);
           if (w) img = await get(w + '?w=800&h=800', { binary: true });
         }
         const saved = await saveImage(img, file, cfg.imageSize);
-        c = cache[key] = { name, cny, weidianId, img: saved, album: albumUrl, brand, firstSeen: new Date().toISOString().slice(0, 10) };
-        console.log(`  + ${name}  (¥${cny ?? '?'}, Weidian ${weidianId})`);
+        c = cache[key] = { name, cny, ref, cat, img: saved, album: albumUrl, brand, firstSeen: new Date().toISOString().slice(0, 10) };
+        console.log(`  + [${cat}] ${name}  (¥${cny ?? '?'}, ${ref.platform} ${ref.id})`);
         if (fresh % 20 === 0) await fs.writeFile(CACHE, JSON.stringify(cache, null, 1));
       }
       if (c.skip) continue;
+      if (exclude && exclude.test((c.name || '').normalize('NFKC'))) continue;   // z. B. Jordan 1, auch wenn erst der aufgeräumte Name es verrät
       products.push(toProduct(cfg, s, key, c));
     }
   }
@@ -305,7 +332,8 @@ async function main() {
     for (const r of rows) {
       const key = `${sh.name}:${r.platform}:${r.id}`;
       let c = cache[key];
-      if (!c || (!c.img && r.img && !c.imgTried)) {
+      if (!c || (!c.img && r.img && !c.imgTried && !timeUp())) {
+        if (timeUp() && !c) { products.push({ id: key, seller: sh.name, category: sh.category, sub: r.section || '', brand: '', name: r.name, priceEur: r.eur || (r.usd ? Math.round(r.usd * cfg.usdToEur) : null), img: '', firstSeen: new Date().toISOString().slice(0, 10), ...links(cfg, r.platform, r.id) }); continue; }
         const file = `${sh.name.toLowerCase()}-${r.platform}-${r.id}.jpg`;
         let saved = '';
         if (r.img) { await sleep(150); saved = await saveImage(await get(r.img, { binary: true }), file, cfg.imageSize); }

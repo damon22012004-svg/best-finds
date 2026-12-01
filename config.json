@@ -9,19 +9,158 @@
   "usdToEur": 0.86,
   "cnyToEur": 0.12,
   "pauseMs": 1500,
-  "imageSize": 500,
+  "imageSize": 420,
   "sellers": [
     {
       "name": "Acmeco",
       "yupoo": "https://acmeco.x.yupoo.com",
       "category": "shoes",
-      "exclude": "\\b(a?j|air ?jordan) ?1(?![0-9])|倒[勾钩]"
+      "exclude": "\\b(a?j|air ?jordan) ?1(?![0-9])|倒[勾钩]",
+      "maxAlbums": 2000,
+      "maxNewPerRun": 2000
     },
     {
       "name": "Yolo66",
       "yupoo": "https://yolo66.x.yupoo.com",
       "category": "shoes",
-      "exclude": "\\b(a?j|air ?jordan) ?1(?![0-9])|倒[勾钩]|children|童鞋"
+      "exclude": "\\b(a?j|air ?jordan) ?1(?![0-9])|倒[勾钩]|children|童鞋",
+      "maxAlbums": 2000,
+      "maxNewPerRun": 2000
+    },
+    {
+      "name": "TopHotFashion",
+      "yupoo": "https://tophotfashion.x.yupoo.com",
+      "category": "auto",
+      "skipCategories": [
+        "shoes"
+      ]
+    },
+    {
+      "name": "Hengyuclub",
+      "yupoo": "https://hengyuclub.x.yupoo.com",
+      "category": "auto",
+      "skipCategories": [
+        "shoes"
+      ]
+    },
+    {
+      "name": "TheThunder",
+      "yupoo": "https://thethunder.x.yupoo.com",
+      "category": "auto",
+      "skipCategories": [
+        "shoes"
+      ]
+    },
+    {
+      "name": "LeeMade",
+      "yupoo": "https://leemade.x.yupoo.com",
+      "category": "auto",
+      "skipCategories": [
+        "shoes"
+      ]
+    },
+    {
+      "name": "Aristide",
+      "yupoo": "https://aristide.x.yupoo.com",
+      "category": "auto",
+      "skipCategories": [
+        "shoes"
+      ]
+    },
+    {
+      "name": "Premium888",
+      "yupoo": "https://premium888.x.yupoo.com",
+      "category": "auto",
+      "skipCategories": [
+        "shoes"
+      ]
+    },
+    {
+      "name": "Shark Breeder",
+      "yupoo": "https://shark-breeder.x.yupoo.com",
+      "category": "auto",
+      "defaultCategory": "jackets",
+      "skipCategories": [
+        "shoes"
+      ]
+    },
+    {
+      "name": "KOG",
+      "yupoo": "https://kog001.x.yupoo.com",
+      "category": "auto",
+      "defaultCategory": "jackets",
+      "skipCategories": [
+        "shoes"
+      ]
+    },
+    {
+      "name": "Lufilo Studio",
+      "yupoo": "https://lufilostudio.x.yupoo.com",
+      "category": "auto",
+      "defaultCategory": "hoodies",
+      "skipCategories": [
+        "shoes"
+      ]
+    },
+    {
+      "name": "Alien Studio",
+      "yupoo": "https://alienstudio.x.yupoo.com",
+      "category": "auto",
+      "skipCategories": [
+        "shoes"
+      ]
+    },
+    {
+      "name": "Dragon Rep",
+      "yupoo": "https://noghost.x.yupoo.com",
+      "category": "auto",
+      "skipCategories": [
+        "shoes"
+      ]
+    },
+    {
+      "name": "HuskyReps",
+      "yupoo": "https://huskyreps.x.yupoo.com",
+      "category": "auto",
+      "skipCategories": [
+        "shoes"
+      ]
+    },
+    {
+      "name": "OGWave",
+      "yupoo": "https://ogwave.x.yupoo.com",
+      "category": "auto",
+      "defaultCategory": "acc",
+      "skipCategories": [
+        "shoes"
+      ]
+    },
+    {
+      "name": "OGProject1to1",
+      "yupoo": "https://ogproject1to1.x.yupoo.com",
+      "category": "auto",
+      "defaultCategory": "acc",
+      "skipCategories": [
+        "shoes"
+      ]
+    },
+    {
+      "name": "CND Island",
+      "yupoo": "https://baymaxsocks.x.yupoo.com",
+      "category": "auto",
+      "defaultCategory": "acc",
+      "skipCategories": [
+        "shoes"
+      ]
+    },
+    {
+      "name": "jimioptical",
+      "yupoo": "https://jimioptical.x.yupoo.com",
+      "category": "auto",
+      "defaultCategory": "acc",
+      "skipCategories": [
+        "shoes"
+      ]
     }
   ],
   "sheets": [
@@ -29,7 +168,27 @@
       "name": "Women",
       "category": "women",
       "url": "https://docs.google.com/spreadsheets/d/10fVufG3NCBy0yP5jq4ybDN1vNKCZHXrrycCOyAqGXE8/htmlview/sheet?headers=true&gid=1747146514",
-      "sections": ["Bestseller", "Schuhe", "Jacken", "Sweater", "Polo", "Kleider & Röcke", "Tops", "Shorts", "Hoodies", "Hosen", "T-Shirts", "Taschen", "Parfum", "Elektronik", "Accessoires"]
+      "sections": [
+        "Bestseller",
+        "Schuhe",
+        "Jacken",
+        "Sweater",
+        "Polo",
+        "Kleider & Röcke",
+        "Tops",
+        "Shorts",
+        "Hoodies",
+        "Hosen",
+        "T-Shirts",
+        "Taschen",
+        "Parfum",
+        "Elektronik",
+        "Accessoires"
+      ]
     }
-  ]
+  ],
+  "maxAlbums": 400,
+  "maxNewPerRun": 80,
+  "_spaeter": "Passwort-Kataloge CPRepsCN (123654) und Koala (markin520) brauchen noch Login-Unterstützung.",
+  "maxRunMinutes": 150
 }
