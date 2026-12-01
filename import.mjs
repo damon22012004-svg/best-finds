@@ -1,4 +1,4 @@
-// Finds-Import: liest Yupoo-Alben von Verkäufern, löst Weidian-Links auf,
+3// Finds-Import: liest Yupoo-Alben von Verkäufern, löst Weidian-Links auf,
 // liest Google-Sheets, lädt Bilder herunter und schreibt docs/data/products.json.
 // Läuft mit Node 18+ ohne Zusatzpakete:  node import.mjs
 // Optionen:  --limit=20   (nur die ersten N neuen Alben je Verkäufer, zum Testen)
@@ -61,9 +61,27 @@ export function parseAlbumDescription(html) {
   return { text: stripTags(raw), links: [...new Set(links)] };
 }
 
-export function parsePriceCny(title) {
-  let m = title.match(/¥\s*(\d{2,5})/) || title.match(/(\d{2,5})\s*[Y¥元]/) || title.match(/\/\s*(\d{2,5})\s*$/);
-  return m ? +m[1] : null;
+export function parsePriceCny(text) {
+  const t = (text || '').normalize('NFKC');
+  const m = t.match(/price\s*[:：]?\s*[¥￥]?\s*(\d{2,5})/i) || t.match(/(\d{2,5})\s*(?:cny|rmb|元)/i) || t.match(/[¥￥]\s*(\d{2,5})/) ||
+    t.match(/\b(\d{2,5})\s*[Y¥]\b/) || t.match(/\b(\d{2,5})[Y¥]/) || t.match(/^[A-Z]\d{2,4}\s*\/\s*(\d{2,5})\s*$/);
+  const n = m ? +m[1] : null;
+  return n && n >= 15 && n <= 20000 ? n : null;
+}
+
+// Räumt Namen auf: Preise, Codes, [✅LEGIT], Trennstriche usw.
+export function tidyName(name) {
+  return (name || '').normalize('NFKC')
+    .replace(/price\s*[:：]?\s*[¥￥]?\s*\d+\s*(cny|rmb|元)?/gi, ' ')
+    .replace(/\b\d{2,5}\s*(cny|rmb)\b/gi, ' ')
+    .replace(/\[?\s*✅?\s*legit\s*\]?/gi, ' ')
+    .replace(/^\s*size\s+/i, '')
+    .replace(/\b\d\/V\b/gi, ' ')
+    .replace(/\s*\|\s*/g, ' · ')
+    .replace(/(^|\s)[A-Z]{2,4}\d{1,4}(?=\s|$)/g, ' ')
+    .replace(/^[\s·]+|[\s·]+$/g, '')
+    .replace(/(\s*·\s*)+/g, ' · ')
+    .replace(/\s+/g, ' ').trim();
 }
 
 const BRAND_ALIASES = [
@@ -236,12 +254,18 @@ export function guessCategory(text, fallback) {
   return fallback;
 }
 
+function niceName(c, s) {
+  const t = tidyName(c.name);
+  if (/[a-zäöü]{3,}/i.test(t.replace(/\b(batch|size)\b/gi, ''))) return t;
+  return [c.brand || s.name, t].filter(Boolean).join(' ');
+}
+
 function toProduct(cfg, s, key, c) {
   const ref = c.ref || { platform: 'weidian', id: c.weidianId };
   return {
     id: key, seller: s.name, category: c.cat || (s.category === 'auto' ? 'other' : guessCategory(c.name, s.category)),
-    brand: c.brand, name: c.name,
-    priceCny: c.cny, priceEur: c.cny ? Math.round(c.cny * cfg.cnyToEur) : null,
+    brand: c.brand, name: niceName(c, s),
+    priceCny: c.cny || parsePriceCny(c.name), priceEur: (c.cny || parsePriceCny(c.name)) ? Math.round((c.cny || parsePriceCny(c.name)) * cfg.cnyToEur) : null,
     img: c.img, album: c.album, firstSeen: c.firstSeen || '', ...links(cfg, ref.platform, ref.id)
   };
 }
@@ -280,7 +304,7 @@ async function main() {
     albums = albums.filter((a, i, arr) => arr.findIndex((b) => b.id === a.id) === i).slice(0, s.maxAlbums || cfg.maxAlbums || Infinity);
     console.log(`${albums.length} Alben auf ${pages} Seiten`);
 
-    let fresh = 0;
+    let fresh = 0, backfill = 0;
     for (const a of albums) {
       const key = s.name + ':' + a.id;
       const catName = cats[a.catId] || '';
@@ -299,7 +323,7 @@ async function main() {
         if (!ref) { cache[key] = { skip: true, reason: 'kein Shop-Link' }; continue; }
         const brand = brandFrom(catName);
         const name = cleanName(a.title, desc.text, brand) || catName.normalize('NFKC');
-        const cny = parsePriceCny(a.title);
+        const cny = parsePriceCny(a.title) || parsePriceCny(desc.text);
         // Kategorie: bei festen Schuh-Verkäufern Schuhe, ausser es ist eindeutig Kleidung; sonst automatisch
         const raw = `${a.title} ${catName.normalize('NFKC')} ${desc.text}`;
         const cat = s.category === 'auto' ? guessCategory(raw, s.defaultCategory || 'other') : guessCategory(/cloth/i.test(catName.normalize('NFKC')) ? raw : '', s.category);
@@ -315,6 +339,12 @@ async function main() {
         c = cache[key] = { name, cny, ref, cat, img: saved, album: albumUrl, brand, firstSeen: new Date().toISOString().slice(0, 10) };
         console.log(`  + [${cat}] ${name}  (¥${cny ?? '?'}, ${ref.platform} ${ref.id})`);
         if (fresh % 20 === 0) await fs.writeFile(CACHE, JSON.stringify(cache, null, 1));
+      }
+      if (!c.skip && !c.cny && !c.priceChecked && !timeUp() && backfill < 300) {
+        backfill++;
+        await sleep(cfg.pauseMs);
+        const h = await get(c.album || `${s.yupoo}/albums/${a.id}?uid=1`, { referer: s.yupoo + '/' });
+        if (h) { c.cny = parsePriceCny(a.title) || parsePriceCny(parseAlbumDescription(h).text); c.priceChecked = true; }
       }
       if (c.skip) continue;
       if (exclude && exclude.test((c.name || '').normalize('NFKC'))) continue;   // z. B. Jordan 1, auch wenn erst der aufgeräumte Name es verrät
