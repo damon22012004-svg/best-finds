@@ -1,0 +1,102 @@
+// Willkommens-Pop-up: Agent wählen (Litbuy / USFans). Wird einmal gezeigt, Wahl wird gespeichert.
+(function () {
+  const S = window.SITE || {};
+  const ROOT = S.base || './';
+  const AGENTS = [
+    { key: 'litbuy', name: 'Litbuy', color: '#FFD21F', ink: '#0B0B0C', code: 'DAMON', site: ROOT,
+      signup: 'https://litbuy.com/register?inviteCode=91IATYBA1', tag: 'Empfohlen',
+      perks: ['Code DAMON für deinen Rabatt', 'Schneller Versand nach Deutschland', 'Alle Finds direkt verlinkt'] },
+    { key: 'usfans', name: 'USFans', color: '#4D9FFF', ink: '#FFFFFF', code: 'DB40', site: ROOT + 'usfans/',
+      signup: 'https://www.usfans.com/register?ref=DB40', tag: '',
+      perks: ['Code DB40 für deinen Rabatt', 'Alle Finds direkt verlinkt'] }
+  ];
+  const here = (S.linkKey || 'litbuy');
+  let saved = null;
+  try { saved = localStorage.getItem('bf-agent'); } catch (e) {}
+
+  // Schon gewählt, aber auf der falschen Seite? -> weiterleiten
+  if (saved && saved !== here && !/[?&]stay/.test(location.search)) {
+    const a = AGENTS.find((x) => x.key === saved);
+    if (a) { location.replace(a.site + location.hash); return; }
+  }
+
+  const css = `
+  .ag-back{position:fixed;inset:0;z-index:100;background:rgba(5,5,7,.78);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:16px;animation:agf .2s}
+  @keyframes agf{from{opacity:0}to{opacity:1}}
+  .ag-box{position:relative;width:min(860px,100%);max-height:calc(100vh - 32px);overflow:auto;background:#0E0E11;border:1px solid #26262B;border-radius:24px;padding:clamp(22px,4vw,40px);color:#F4F4F5;font-family:Inter,system-ui,sans-serif}
+  .ag-x{position:absolute;right:16px;top:16px;width:40px;height:40px;border-radius:999px;border:1px solid #2A2A30;background:transparent;color:#C4C4CC;font-size:20px;cursor:pointer}
+  .ag-k{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:#8A8A93;font-weight:700}
+  .ag-h{margin:6px 0 4px;font-family:Archivo,sans-serif;font-weight:900;text-transform:uppercase;font-size:clamp(30px,5vw,46px);line-height:1}
+  .ag-p{margin:0 0 24px;color:#A1A1AA}
+  .ag-grid{display:grid;grid-template-columns:1.35fr 1fr;gap:16px}
+  @media(max-width:700px){.ag-grid{grid-template-columns:1fr}}
+  .ag-card{position:relative;display:flex;flex-direction:column;gap:14px;border-radius:20px;padding:24px;background:#141417;border:2px solid #2A2A30;transition:transform .15s,border-color .15s}
+  .ag-card:hover{transform:translateY(-2px);border-color:var(--c)}
+  .ag-card.big{border-color:var(--c);background:linear-gradient(160deg,color-mix(in srgb,var(--c) 18%,#141417),#141417 60%)}
+  .ag-tag{position:absolute;top:-12px;left:20px;background:var(--c);color:var(--i);font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;padding:5px 10px;border-radius:999px}
+  .ag-logo{display:flex;align-items:center;gap:12px;font-family:Archivo,sans-serif;font-weight:900;font-style:italic;text-transform:uppercase;font-size:28px}
+  .ag-card.big .ag-logo{font-size:40px}
+  .ag-logo i{width:48px;height:48px;border-radius:12px;background:var(--c);color:var(--i);display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:24px}
+  .ag-card.big .ag-logo i{width:60px;height:60px;font-size:30px}
+  .ag-ul{margin:0;padding:0;list-style:none;display:grid;gap:6px;color:#C4C4CC;font-size:14px}
+  .ag-ul li:before{content:"✓ ";color:var(--c);font-weight:800}
+  .ag-code{display:inline-flex;align-self:flex-start;gap:8px;align-items:center;border:1px dashed var(--c);border-radius:10px;padding:8px 12px;font-weight:700;font-size:14px}
+  .ag-code b{color:var(--c);letter-spacing:.08em}
+  .ag-acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:auto}
+  .ag-btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 18px;border-radius:12px;font-weight:800;border:0;cursor:pointer;font:inherit;font-weight:800;text-decoration:none}
+  .ag-btn.main{background:var(--c);color:var(--i);flex:1}
+  .ag-btn.sec{background:transparent;color:#F4F4F5;border:1px solid #3A3A41}
+  .ag-foot{margin-top:18px;color:#71717A;font-size:13px;text-align:center}
+  .ag-switch{position:fixed;right:16px;bottom:16px;z-index:50;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;background:#141417;border:1px solid #2A2A30;color:#F4F4F5;font:600 14px Inter,system-ui,sans-serif;cursor:pointer;box-shadow:0 6px 24px rgba(0,0,0,.4)}
+  .ag-switch i{width:10px;height:10px;border-radius:99px;background:var(--accent)}
+  `;
+  const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+
+  function card(a, big) {
+    return `<div class="ag-card${big ? ' big' : ''}" style="--c:${a.color};--i:${a.ink}">
+      ${a.tag ? `<span class="ag-tag">${a.tag}</span>` : ''}
+      <div class="ag-logo"><i>${a.name[0]}</i>${a.name}</div>
+      <ul class="ag-ul">${a.perks.map((p) => `<li>${p}</li>`).join('')}</ul>
+      <div class="ag-code">Code <b>${a.code}</b></div>
+      <div class="ag-acts">
+        <a class="ag-btn main" href="${a.signup}" target="_blank" rel="noopener" data-pick="${a.key}">Bei ${a.name} registrieren</a>
+        <button class="ag-btn sec" data-pick="${a.key}" data-go="1">Finds ansehen</button>
+      </div></div>`;
+  }
+
+  function open() {
+    if (document.querySelector('.ag-back')) return;
+    const el = document.createElement('div');
+    el.className = 'ag-back';
+    el.innerHTML = `<div class="ag-box" role="dialog" aria-modal="true" aria-label="Agent wählen">
+      <button class="ag-x" aria-label="Schließen">×</button>
+      <div class="ag-k">Willkommen</div>
+      <h2 class="ag-h">Wähle deinen Agent</h2>
+      <p class="ag-p">Erstell dir kostenlos einen Account – danach führen dich alle Links direkt zu deinem Agent.</p>
+      <div class="ag-grid">${card(AGENTS[0], true)}${card(AGENTS[1], false)}</div>
+      <div class="ag-foot">Du kannst den Agent jederzeit unten rechts wechseln.</div></div>`;
+    document.body.appendChild(el);
+    document.body.style.overflow = 'hidden';
+    const close = () => { el.remove(); document.body.style.overflow = ''; };
+    el.addEventListener('click', (e) => {
+      if (e.target === el || e.target.closest('.ag-x')) { if (!saved) remember(here); close(); return; }
+      const b = e.target.closest('[data-pick]'); if (!b) return;
+      const key = b.dataset.pick; remember(key);
+      const a = AGENTS.find((x) => x.key === key);
+      if (b.dataset.go) { e.preventDefault(); if (key === here) close(); else location.href = a.site + location.hash; }
+      else if (key !== here) { setTimeout(() => { location.href = a.site + location.hash; }, 300); }
+      else close();
+    });
+  }
+  function remember(k) { saved = k; try { localStorage.setItem('bf-agent', k); } catch (e) {} }
+
+  function addSwitch() {
+    const b = document.createElement('button');
+    b.className = 'ag-switch'; b.innerHTML = `<i></i>${S.agent || 'Agent'} · wechseln`;
+    b.onclick = open; document.body.appendChild(b);
+  }
+
+  const start = () => { addSwitch(); if (!saved || /[?&]welcome/.test(location.search)) open(); };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+  window.openAgentPicker = open;
+})();
