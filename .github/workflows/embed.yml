@@ -23,7 +23,7 @@ jobs:
         with:
           node-version: 20
       - name: Bilderkennung installieren
-        run: npm install --no-save @huggingface/transformers@3.7.1
+        run: npm install --no-save @huggingface/transformers@3.7.1 --onnxruntime-node-install-cuda=skip
       - name: Modell zwischenspeichern
         uses: actions/cache@v4
         with:
