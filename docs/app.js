@@ -68,10 +68,51 @@
       <span class="tx"><b>${esc(o.title)}</b><small>${items.length} Teile · ${esc(o.desc || '')}</small><em>Komplett ca. $${total.toFixed(0)}</em></span></a>`;
   }
 
+  // Swipe-Banner auf der Startseite
+  function slider() {
+    const LB = S.linkKey !== 'usfans';
+    const B = S.base + 'img/banner/';
+    const dc = S.discord && S.discord !== '#' ? esc(S.discord) : '#';
+    const s1 = LB ? `<div class="sl s1"><div class="coin">%</div>
+        <div class="tag">Neu bei ${S.agent}?</div>
+        <h3><em>40% Off</em><br>Shipping</h3>
+        <p>+ <b>$680</b> Coupon Codes für deinen Account</p>
+        <div class="cp">Code <b>${esc(CODE)}</b></div>
+        <a class="go" href="${esc(SIGNUP)}" target="_blank" rel="noopener">Jetzt sichern →</a></div>`
+      : `<div class="sl s1"><div class="coin">%</div>
+        <div class="tag">Neu bei ${S.agent}?</div>
+        <h3>Jetzt<br><em>Rabatt</em> sichern</h3>
+        <p>Kostenlos registrieren und alle Finds direkt bestellen.</p>
+        <div class="cp">Code <b>${esc(CODE)}</b></div>
+        <a class="go" href="${esc(SIGNUP)}" target="_blank" rel="noopener">Jetzt registrieren →</a></div>`;
+    const slides = [s1,
+      `<div class="sl s2"><div class="snow"></div><div class="pics"><img src="${B}w1.png" alt=""><img src="${B}w2.png" alt=""><img src="${B}w3.png" alt=""></div>
+        <h3>Winter<br>Finds</h3><p>Daunenjacken, Puffer und Westen für den Winter.</p>
+        <a class="go" href="#/k/jackets">Jetzt shoppen →</a></div>`,
+      `<div class="sl s3"><div class="neon">%</div><div class="pics"><img src="${B}d1.png" alt=""><img src="${B}d2.png" alt=""></div>
+        <h3>Deals</h3><p>Top Marken. Beste Preise. Die beliebtesten Finds.</p>
+        <a class="go" href="#/beliebt">Jetzt shoppen →</a></div>`,
+      `<div class="sl s4"><div class="chat"><b>R3P Community</b><small>online</small><span># finds</span><span># support</span><span># hauls</span></div>
+        <h3>Join unseren Discord</h3><p>Fragen? Hilfe beim Bestellen? Neue Finds jeden Tag.</p>
+        <a class="go" href="${dc}" target="_blank" rel="noopener">Server beitreten →</a></div>`];
+    return `<div class="slider"><div class="track">${slides.join('')}</div>
+      <div class="dots">${slides.map((_, i) => `<i data-sl="${i}"${i ? '' : ' class="on"'}></i>`).join('')}</div></div>`;
+  }
+  let slI = 0;
+  function slTo(i) { const t = document.querySelector('.slider .track'); if (t) t.scrollTo({ left: i * t.clientWidth, behavior: 'smooth' }); }
+  setInterval(() => { const t = document.querySelector('.slider .track'); if (!t || document.hidden) return; const n = t.children.length; slI = (Math.round(t.scrollLeft / t.clientWidth) + 1) % n; slTo(slI); }, 5000);
+  document.addEventListener('scroll', (e) => {
+    const t = e.target; if (!t.classList || !t.classList.contains('track')) return;
+    const i = Math.round(t.scrollLeft / t.clientWidth);
+    t.parentNode.querySelectorAll('.dots i').forEach((d, k) => d.classList.toggle('on', k === i));
+  }, true);
+  document.addEventListener('click', (e) => { const d = e.target.closest('[data-sl]'); if (d) slTo(+d.dataset.sl); });
+
   function head() {
     const cats = ORDER.filter((c) => c === 'outfits' ? OUTFITS.length : ALL.some((p) => p.category === c));
     const route = location.hash.slice(2);
-    return `<div class="bar">★ Jetzt über ${S.agent} registrieren · Code ${esc(CODE)} für deinen Rabatt ★</div>
+    const bt = S.linkKey !== 'usfans' ? `★ Registrier dich bei ${S.agent}: 40% Off Shipping + $680 Coupon Codes · Code ${esc(CODE)} &nbsp;&nbsp;` : `★ Jetzt über ${S.agent} registrieren · Code ${esc(CODE)} für deinen Rabatt &nbsp;&nbsp;`;
+    return `<a class="bar tick" href="${esc(SIGNUP)}" target="_blank" rel="noopener"><span>${bt.repeat(4)}</span><span aria-hidden="true">${bt.repeat(4)}</span></a>
     <header><div class="wrap"><div class="head">
       <a class="logo" href="#/"><i>${S.agent[0]}</i><span>${S.agent} <b>Best Finds</b></span></a>
       <form class="search" onsubmit="location.hash='#/suche/'+encodeURIComponent(this.q.value);return false">
@@ -117,10 +158,7 @@
     const pop = POPULAR.map((id) => BYID.get(id)).filter(Boolean).slice(0, 14);
     const mine = U(ALL.filter((p) => p.mine));
     const rows = ORDER.filter((c) => c !== 'women' && c !== 'outfits').map((c) => [c, U(ALL.filter((p) => p.category === c))]).filter(([, l]) => l.length);
-    return `${S.creator ? creatorBlock() : `<div class="hero"><div class="kicker">${S.agent} Best Finds</div>
-      <h1>Die besten Finds.<br>Direkt über ${S.agent}.</h1>
-      <p>Alle Finds unserer Creator an einem Ort. Aussuchen, über ${S.agent} bestellen, nach Deutschland liefern lassen.</p>
-      <div class="acts"><a class="btn" href="${esc(SIGNUP)}" target="_blank" rel="noopener">Jetzt registrieren →</a><a class="btn ghost" href="#finds">Finds ansehen</a></div></div>`}
+    return `${S.creator ? creatorBlock() : `${slider()}`}
     ${today.length ? `<section id="finds"><div class="sechead"><h2 class="sec">Neu heute</h2><a class="btn ghost" href="#/neu">Alle ${today.length} ansehen →</a></div>
       <div class="scroll">${today.slice(0, 14).map((p) => card(p, true)).join('')}</div></section>` : ''}
     ${pop.length ? `<section><h2 class="sec">Beliebt</h2><div class="scroll">${pop.map((p) => card(p)).join('')}</div></section>` : ''}
@@ -230,6 +268,9 @@
       const day = newestDay();
       const d = day ? new Date(day + 'T12:00').toLocaleDateString('de-DE', { day: 'numeric', month: 'long' }) : '';
       body = list('Neu heute', ALL.filter((p) => p.firstSeen === day), (p) => CAT[p.category] || 'Sonstiges', d ? `<div class="muted">Neu reingekommen am ${d}</div>` : '');
+    } else if (r === 'beliebt') {
+      const pop = POPULAR.map((id) => BYID.get(id)).filter(Boolean);
+      body = list('Deals & Beliebt', pop.length ? pop : ALL.filter((p) => p.priceUsd).sort((a, b) => a.priceUsd - b.priceUsd).slice(0, 200), (p) => CAT[p.category] || 'Sonstiges');
     } else if (r === 'merkliste') body = merkPage();
     else if (r.startsWith('suche/')) {
       const q = decodeURIComponent(r.slice(6)).toLowerCase().trim();

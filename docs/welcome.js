@@ -49,6 +49,17 @@
   .ag-one{width:min(560px,100%)}
   .ag-foot{margin-top:18px;color:#71717A;font-size:13px;text-align:center}
   .ag-switch{position:fixed;right:16px;bottom:16px;z-index:50;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;background:#141417;border:1px solid #2A2A30;color:#F4F4F5;font:600 14px Inter,system-ui,sans-serif;cursor:pointer;box-shadow:0 6px 24px rgba(0,0,0,.4)}
+  .ag-deal .ag-k{color:var(--accent);padding-right:44px}
+  .ag-deal .ag-h{font-size:clamp(32px,6vw,44px)}
+  .ag-offers{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .ag-off{border-radius:16px;padding:16px 12px;text-align:center;background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 22%,#141417),#141417 70%);border:2px solid var(--accent)}
+  .ag-off b{display:block;font:900 clamp(32px,6vw,44px)/1 Archivo,sans-serif;color:var(--accent)}
+  .ag-off span{display:block;margin-top:6px;font-weight:800;font-size:13px;text-transform:uppercase;letter-spacing:.06em}
+  .ag-cpy{display:flex;width:100%;align-items:center;justify-content:space-between;margin-top:12px;border:1px dashed var(--accent);border-radius:12px;padding:10px 12px;background:transparent;color:#F4F4F5;font:700 14px Inter,system-ui,sans-serif;cursor:pointer}
+  .ag-cpy b{color:var(--accent);letter-spacing:.1em;font-size:16px}
+  .ag-cpy small{color:#8A8A93;font-size:12px}
+  .ag-deal .ag-btn{width:100%;margin-top:10px}
+  .ag-deal .ag-btn.main{background:var(--accent);color:#0B0B0C;min-height:50px;font-size:16px}
   .ag-switch i{width:10px;height:10px;border-radius:99px;background:var(--accent)}
   `;
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
@@ -69,7 +80,16 @@
     if (document.querySelector('.ag-back')) return;
     const el = document.createElement('div');
     el.className = 'ag-back';
-    el.innerHTML = `<div class="ag-box ag-one" role="dialog" aria-modal="true" aria-label="Willkommen">
+    el.innerHTML = A.key === 'litbuy' ? `<div class="ag-box ag-one ag-deal" role="dialog" aria-modal="true" aria-label="Rabatte sichern">
+      <button class="ag-x" aria-label="Schließen">×</button>
+      <div class="ag-k">Willkommen bei ${A.name} Best Finds</div>
+      <h2 class="ag-h">Rabatte sichern</h2>
+      <p class="ag-p">Kostenlos bei ${A.name} registrieren und direkt sparen.</p>
+      <div class="ag-offers"><div class="ag-off"><b>40%</b><span>Off Shipping</span></div><div class="ag-off"><b>$680</b><span>Coupon Codes</span></div></div>
+      <button class="ag-cpy" data-copy="${A.code}">Code <b>${A.code}</b><small>tippen zum Kopieren</small></button>
+      <a class="ag-btn main" href="${A.signup}" target="_blank" rel="noopener" data-pick="${A.key}">Jetzt registrieren &amp; sichern</a>
+      <button class="ag-btn sec" data-pick="${A.key}" data-go="1">Finds ansehen</button>
+      <div class="ag-foot">Schon einen Account? Dann einfach „Finds ansehen“.</div></div>` : `<div class="ag-box ag-one" role="dialog" aria-modal="true" aria-label="Willkommen">
       <button class="ag-x" aria-label="Schließen">×</button>
       <div class="ag-k">Willkommen</div>
       <h2 class="ag-h">${A.name} Best Finds</h2>
@@ -81,6 +101,8 @@
     const close = () => { el.remove(); document.body.style.overflow = ''; };
     el.addEventListener('click', (e) => {
       if (e.target === el || e.target.closest('.ag-x')) { remember(); close(); return; }
+      const cp = e.target.closest('[data-copy]');
+      if (cp) { try { navigator.clipboard.writeText(cp.dataset.copy); cp.querySelector('small').textContent = 'Kopiert ✓'; } catch (x) {} return; }
       const b = e.target.closest('[data-pick]'); if (!b) return;
       remember();
       if (b.dataset.go) { e.preventDefault(); close(); } else setTimeout(close, 300);
@@ -90,7 +112,7 @@
 
   function addSwitch() {
     const b = document.createElement('button');
-    b.className = 'ag-switch'; b.innerHTML = `<i></i>${A.name}-Account erstellen`;
+    b.className = 'ag-switch'; b.innerHTML = A.key === 'litbuy' ? '<i></i>Rabatte sichern' : `<i></i>${A.name}-Account erstellen`;
     b.onclick = open; document.body.appendChild(b);
   }
 
