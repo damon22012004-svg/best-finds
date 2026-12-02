@@ -1,4 +1,4 @@
-// Willkommens-Pop-up: Agent wählen (Litbuy / USFans). Wird einmal gezeigt, Wahl wird gespeichert.
+// Willkommens-Pop-up: zeigt nur den Agent dieser Seite (Litbuy-Seite → Litbuy, USFans-Seite → USFans). Einmal pro Besucher.
 (function () {
   const S = window.SITE || {};
   const ROOT = S.base || './';
@@ -15,14 +15,10 @@
       perks: ['Code ' + UF + ' für deinen Rabatt', 'Alle Finds direkt verlinkt'] }
   ];
   const here = (S.linkKey || 'litbuy');
+  const A = AGENTS.find((x) => x.key === here) || AGENTS[0];   // jede Seite zeigt nur ihren eigenen Agent
+  const SEEN = 'bf-welcome-' + here;
   let saved = null;
-  try { saved = localStorage.getItem('bf-agent'); } catch (e) {}
-
-  // Schon gewählt, aber auf der falschen Seite? -> weiterleiten
-  if (saved && saved !== here && !/[?&]stay/.test(location.search)) {
-    const a = AGENTS.find((x) => x.key === saved);
-    if (a) { location.replace(a.site + location.hash); return; }
-  }
+  try { saved = localStorage.getItem(SEEN); } catch (e) {}
 
   const css = `
   .ag-back{position:fixed;inset:0;z-index:100;background:rgba(5,5,7,.78);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:16px;animation:agf .2s}
@@ -50,6 +46,7 @@
   .ag-btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 18px;border-radius:12px;font-weight:800;border:0;cursor:pointer;font:inherit;font-weight:800;text-decoration:none}
   .ag-btn.main{background:var(--c);color:var(--i);flex:1}
   .ag-btn.sec{background:transparent;color:#F4F4F5;border:1px solid #3A3A41}
+  .ag-one{width:min(560px,100%)}
   .ag-foot{margin-top:18px;color:#71717A;font-size:13px;text-align:center}
   .ag-switch{position:fixed;right:16px;bottom:16px;z-index:50;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;background:#141417;border:1px solid #2A2A30;color:#F4F4F5;font:600 14px Inter,system-ui,sans-serif;cursor:pointer;box-shadow:0 6px 24px rgba(0,0,0,.4)}
   .ag-switch i{width:10px;height:10px;border-radius:99px;background:var(--accent)}
@@ -72,31 +69,28 @@
     if (document.querySelector('.ag-back')) return;
     const el = document.createElement('div');
     el.className = 'ag-back';
-    el.innerHTML = `<div class="ag-box" role="dialog" aria-modal="true" aria-label="Agent wählen">
+    el.innerHTML = `<div class="ag-box ag-one" role="dialog" aria-modal="true" aria-label="Willkommen">
       <button class="ag-x" aria-label="Schließen">×</button>
       <div class="ag-k">Willkommen</div>
-      <h2 class="ag-h">Wähle deinen Agent</h2>
-      <p class="ag-p">Erstell dir kostenlos einen Account – danach führen dich alle Links direkt zu deinem Agent.</p>
-      <div class="ag-grid">${card(AGENTS[0], true)}${card(AGENTS[1], false)}</div>
-      <div class="ag-foot">Du kannst den Agent jederzeit unten rechts wechseln.</div></div>`;
+      <h2 class="ag-h">${A.name} Best Finds</h2>
+      <p class="ag-p">Erstell dir kostenlos deinen ${A.name}-Account – danach bestellst du alle Finds hier mit einem Klick.</p>
+      ${card(A, true)}
+      <div class="ag-foot">Schon einen Account? Dann einfach „Finds ansehen“.</div></div>`;
     document.body.appendChild(el);
     document.body.style.overflow = 'hidden';
     const close = () => { el.remove(); document.body.style.overflow = ''; };
     el.addEventListener('click', (e) => {
-      if (e.target === el || e.target.closest('.ag-x')) { if (!saved) remember(here); close(); return; }
+      if (e.target === el || e.target.closest('.ag-x')) { remember(); close(); return; }
       const b = e.target.closest('[data-pick]'); if (!b) return;
-      const key = b.dataset.pick; remember(key);
-      const a = AGENTS.find((x) => x.key === key);
-      if (b.dataset.go) { e.preventDefault(); if (key === here) close(); else location.href = a.site + location.hash; }
-      else if (key !== here) { setTimeout(() => { location.href = a.site + location.hash; }, 300); }
-      else close();
+      remember();
+      if (b.dataset.go) { e.preventDefault(); close(); } else setTimeout(close, 300);
     });
   }
-  function remember(k) { saved = k; try { localStorage.setItem('bf-agent', k); } catch (e) {} }
+  function remember() { saved = '1'; try { localStorage.setItem(SEEN, '1'); } catch (e) {} }
 
   function addSwitch() {
     const b = document.createElement('button');
-    b.className = 'ag-switch'; b.innerHTML = `<i></i>${S.agent || 'Agent'} · wechseln`;
+    b.className = 'ag-switch'; b.innerHTML = `<i></i>${A.name}-Account erstellen`;
     b.onclick = open; document.body.appendChild(b);
   }
 
