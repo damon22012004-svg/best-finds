@@ -4,6 +4,7 @@
 // Optionen:  --limit=20   (nur die ersten N neuen Alben je Verkäufer, zum Testen)
 
 import fs from 'node:fs/promises';
+import crypto from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -40,6 +41,19 @@ export function parseAlbumList(html) {
     const catId = ((tag.match(/data-album-id="(\d+)-/) || [])[1]) || '';
     const cover = (m[1].match(/data-origin-src="(https:\/\/photo\.yupoo\.com\/[^"]+)"/) || [])[1] || '';
     out.push({ id, title, catId, cover: cover.replace(/\/(small|square|thumb)\.(\w+)$/, '/medium.$2') });
+  }
+  return out;
+}
+
+// Alle Fotos eines Yupoo-Albums (ohne Videos), in der Reihenfolge des Albums
+export function parseAlbumPhotos(html) {
+  const out = [];
+  for (const m of html.matchAll(/<img\b[^>]*data-type="photo"[^>]*>/g)) {
+    const t = m[0];
+    const src = (t.match(/data-src="([^"]+)"/) || t.match(/data-origin-src="([^"]+)"/) || [])[1];
+    if (!src || !/photo\.yupoo\.com/.test(src)) continue;
+    const w = +((t.match(/data-width="(\d+)"/) || [])[1] || 0), h = +((t.match(/data-height="(\d+)"/) || [])[1] || 0);
+    out.push({ url: src.startsWith('//') ? 'https:' + src : src, w, h });
   }
   return out;
 }
@@ -294,6 +308,53 @@ async function main() {
   // Zeitlimit: danach keine neuen Alben mehr holen, sondern sauber speichern (GitHub bricht nach 6 h ab)
   const deadline = Date.now() + (cfg.maxRunMinutes || 150) * 60000;
   const timeUp = () => Date.now() > deadline;
+
+  // ---- Gleiche Titelbilder: Wenn mehrere verschiedene Produkte dasselbe Bild haben (Banner, Platzhalter,
+  //      ein Bild für alle Colorways), wird aus dem jeweiligen Yupoo-Album ein eigenes Foto genommen ----
+  {
+    const fixEnd = Date.now() + (cfg.coverFixMinutes || 45) * 60000;
+    const sha = (buf) => crypto.createHash('sha1').update(buf).digest('hex');
+    const groups = new Map(), used = new Set();
+    for (const [key, c] of Object.entries(cache)) {
+      if (!c || c.skip || !c.img) continue;
+      const buf = await fs.readFile(path.join(SITE, c.img)).catch(() => null);
+      if (!buf) continue;
+      const h = sha(buf); used.add(h);
+      if (!groups.has(h)) groups.set(h, []);
+      groups.get(h).push(key);
+    }
+    const todo = [];
+    for (const keys of groups.values()) {
+      const refs = new Set(keys.map((k) => { const r = cache[k].ref || {}; return r.platform + ':' + (r.id || cache[k].weidianId); }));
+      if (keys.length < 2 || refs.size < 2) continue;   // gleiches Produkt doppelt -> regelt die Seite selbst
+      for (const k of keys) if (cache[k].album && !cache[k].coverFixed) todo.push(k);
+    }
+    console.log(`\n== Gleiche Titelbilder: ${todo.length} Produkte bekommen ein eigenes Foto ==`);
+    let fixed = 0;
+    for (const k of todo) {
+      if (Date.now() > fixEnd || timeUp()) break;
+      const c = cache[k];
+      const base = new URL(c.album).origin + '/';
+      await sleep(cfg.pauseMs);
+      const html = await get(c.album, { referer: base });
+      c.coverFixed = 'none';
+      if (!html) continue;
+      const photos = parseAlbumPhotos(html).filter((p) => !(p.w && p.h && p.w / p.h > 1.5));   // breite Banner überspringen
+      for (const ph of photos.slice(0, 6)) {
+        const buf = await get(ph.url, { referer: base, binary: true });
+        if (!buf || buf.length < 5000) continue;
+        const file = k.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-b.jpg';
+        const saved = await saveImage(buf, file, cfg.imageSize);
+        if (!saved) continue;
+        const h = sha(await fs.readFile(path.join(SITE, saved)));   // Vergleich nach dem Verkleinern, wie bei den anderen Bildern
+        if (used.has(h)) { await fs.unlink(path.join(SITE, saved)).catch(() => {}); continue; }
+        used.add(h); c.img = saved; c.coverFixed = true; fixed++;
+        break;
+      }
+      if (fixed && fixed % 50 === 0) { console.log(`  ${fixed} neue Fotos`); await fs.writeFile(CACHE, JSON.stringify(cache, null, 1)); }
+    }
+    console.log(`${fixed} Produkte haben jetzt ein eigenes Foto`);
+  }
 
   // ---- Eigene Litbuy-Bestellungen (orders.txt: eine Zeile pro Produkt, w=weidian, t=taobao, a=1688) ----
   const orderLines = (await fs.readFile(path.join(ROOT, 'orders.txt'), 'utf8').catch(() => '')).split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
