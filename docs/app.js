@@ -266,8 +266,8 @@
     const y = window.scrollY; render(); window.scrollTo(0, y);
   });
 
-  const opt = (f) => fetch(S.base + 'data/' + f).then((r) => (r.ok ? r.json() : [])).catch(() => []);
-  Promise.all([fetch(S.base + 'data/products.json').then((r) => r.json()), opt('outfits.json'), opt('creators.json'), opt('popular.json')]).then(([d, o, c, pop]) => {
+  const opt = (f) => fetch(S.base + 'data/' + f, { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : [])).catch(() => []);
+  Promise.all([fetch(S.base + 'data/products.json', { cache: 'no-cache' }).then((r) => r.json()), opt('outfits.json'), opt('creators.json'), opt('popular.json')]).then(([d, o, c, pop]) => {
     // Ausblenden: Produkte ohne Bild, ohne Preis/Platzhalter (hide), beim Verkäufer gelöschte, und auf der Litbuy-Seite die von Litbuy gesperrten
     ALL = (d.products || []).filter((p) => p.img && !p.hide && p.lb !== 'weg' && !(S.linkKey === 'litbuy' && p.lb === 'gesperrt'));
     ALL.forEach((p) => BYID.set(p.id, p));
