@@ -148,6 +148,10 @@
     const y = window.scrollY; render(); window.scrollTo(0, y);
   });
 
-  fetch(S.base + 'data/products.json').then((r) => r.json()).then((d) => { ALL = d.products || []; render(); })
+  fetch(S.base + 'data/products.json').then((r) => r.json()).then((d) => {
+    // Ausblenden: Produkte ohne Bild, beim Verkäufer gelöschte, und auf der Litbuy-Seite die von Litbuy gesperrten
+    ALL = (d.products || []).filter((p) => p.img && p.lb !== 'weg' && !(S.linkKey === 'litbuy' && p.lb === 'gesperrt'));
+    render();
+  })
     .catch(() => { app.innerHTML = '<p style="padding:40px">Produkte konnten nicht geladen werden.</p>'; });
 })();
