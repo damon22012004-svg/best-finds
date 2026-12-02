@@ -232,10 +232,11 @@ async function litbuyInfo(platform, id) {
   const ch = platform === '1688' ? '1688' : platform;
   const txt = await get(`https://gateway.litbuy.com/unified-service/catalog-service/profile?channel=${ch}&refresh=0&spuNo=${id}&activityCode=&linkSearch=false`, { tries: 2 });
   try {
-    const r = JSON.parse(txt || '{}').result;
+    const j = JSON.parse(txt || '{}'); const r = j.result;
+    litbuyInfo.last = r ? 'ok' : (j.message || '');
     if (!r) return null;
     return { img: r.mainImg || (r.imageList || [])[0] || '', cny: r.priceCNY ? Math.round(+r.priceCNY) : null, title: r.subject || '', shop: r.shopName || '', usd: r.priceUSD ? Math.round(+r.priceUSD * 100) / 100 : null };
-  } catch { return null; }
+  } catch { litbuyInfo.last = ''; return null; }
 }
 
 async function weidianImage(itemId) {
@@ -329,6 +330,8 @@ async function main() {
       if (keys.length < 2 || refs.size < 2) continue;   // gleiches Produkt doppelt -> regelt die Seite selbst
       for (const k of keys) if (cache[k].album && !cache[k].coverFixed) todo.push(k);
     }
+    // Produkte ganz ohne Bild: auch aus dem Album holen
+    for (const [k, c] of Object.entries(cache)) if (c && !c.skip && !c.img && c.album && !c.coverFixed) todo.unshift(k);
     console.log(`\n== Gleiche Titelbilder: ${todo.length} Produkte bekommen ein eigenes Foto ==`);
     let fixed = 0;
     for (const k of todo) {
@@ -514,16 +517,21 @@ async function main() {
   // ---- Preise in Dollar direkt von Litbuy (so wie Litbuy sie anzeigt) ----
   const priceEnd = deadline + (cfg.priceMinutes || 25) * 60000;   // passt noch ins GitHub-Zeitlimit
   const maxAge = (cfg.priceMaxAgeDays || 14) * 864e5;
-  const todo = products.filter((p) => cache[p.id] && (!cache[p.id].usdDate || Date.now() - Date.parse(cache[p.id].usdDate) > maxAge))
+  const todo = products.filter((p) => cache[p.id] && (!cache[p.id].lb || !cache[p.id].usdDate || Date.now() - Date.parse(cache[p.id].usdDate) > maxAge))
     .sort((a, b) => (cache[a.id].usdDate || '').localeCompare(cache[b.id].usdDate || ''));
   console.log(`\n== Litbuy-Preise: ${todo.length} offen ==`);
   let priced = 0;
   for (const p of todo) {
-    if (Date.now() > priceEnd || priced >= (cfg.maxPriceLookups || 3000)) break;
+    if (Date.now() > priceEnd || priced >= (cfg.maxPriceLookups || 9000)) break;
     const m = /\/product\/(\w+)\/([^?]+)/.exec(p.litbuy || '');
     if (!m) continue;
     const info = await litbuyInfo(m[1], decodeURIComponent(m[2]));
     const c = cache[p.id];
+    const st = litbuyInfo.last || '';
+    if (info) c.lb = 'ok';
+    else if (/下架|未找到/.test(st)) c.lb = 'weg';            // beim Verkäufer gelöscht
+    else if (st && !/JSON|spider|503|html/i.test(st)) c.lb = 'gesperrt';   // Litbuy sperrt das Markenwort
+    else { await sleep(1000); continue; }                   // Litbuy hakt gerade – beim nächsten Mal nochmal
     c.usdDate = new Date().toISOString().slice(0, 10);
     if (info && info.usd) c.usd = info.usd;
     if (info && info.cny && !c.cny) c.cny = info.cny;
@@ -534,6 +542,7 @@ async function main() {
   for (const p of products) {
     const c = cache[p.id] || {};
     const cny = p.priceCny || c.cny;
+    if (c.lb && c.lb !== 'ok') p.lb = c.lb;
     p.priceUsd = c.usd || (cny ? Math.round(cny * rate * 100) / 100 : (p.priceEur ? Math.round(p.priceEur / cfg.usdToEur) : null));
   }
   console.log(`${priced} Preise von Litbuy geholt, ${products.filter((p) => p.priceUsd).length} Produkte mit Preis`);
