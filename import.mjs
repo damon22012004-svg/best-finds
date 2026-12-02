@@ -7,6 +7,7 @@ import fs from 'node:fs/promises';
 import crypto from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { postprocess } from './postprocess.mjs';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const SITE = path.join(ROOT, 'docs');
@@ -267,7 +268,8 @@ const links = (cfg, platform, id) => ({
 
 // Erkennt die Produktart aus Titel, Yupoo-Kategorie und Beschreibung (deutsch, englisch, chinesisch).
 const CAT_RULES = [
-  ['shoes', /\b(sneakers?|shoes?|trainers?|runners?|slides?|loafers?|boots?|clogs?|sandals?|jordan|aj ?\d|dunk|yeezy|air max|af1|b\d{2}\b|9060|samba|gazelle|speedcat)\b|鞋|靴/i],
+  ['shoes', /\b(sneakers?|shoes?|trainers?|runners?|slides?|loafers?|boots?|clogs?|sandals?|slippers?|flip[- ]?flops?|jordan|aj ?\d|dunk|yeezy|air max|af1|b\d{2}\b|9060|samba|gazelle|speedcat|cloudtilt|cloudmonster)\b|鞋|靴|拖/i],
+  ['shorts', /\b(shorts|jorts|swim ?trunks|board ?shorts)\b|短裤|五分裤/i],
   ['jackets', /\b(jackets?|jacke|coats?|parka|puffer|down|vests?|weste|gilet|bomber|windbreaker|shell jacket|maya|softshell|fleece jacket)\b|外套|羽绒|夹克|大衣|马甲|冲锋衣|棉服/i],
   ['hoodies', /\b(hoodies?|sweaters?|sweatshirts?|cardigans?|knit\w*|crewneck|pullover|zip[- ]?up|tracksuit|tech fleece)\b|卫衣|毛衣|针织|开衫/i],
   ['pants', /\b(pants|jeans|joggers?|trousers|shorts|sweatpants|cargo)\b|裤/i],
@@ -546,6 +548,28 @@ async function main() {
     p.priceUsd = c.usd || (cny ? Math.round(cny * rate * 100) / 100 : (p.priceEur ? Math.round(p.priceEur / cfg.usdToEur) : null));
   }
   console.log(`${priced} Preise von Litbuy geholt, ${products.filter((p) => p.priceUsd).length} Produkte mit Preis`);
+
+  // ---- Produkte ohne Preis: einmal direkt bei Litbuy nachsehen. Gibt es dort keinen Preis
+  //      (oder das Produkt nicht mehr), wird es ausgeblendet. ----
+  let nachgeprueft = 0, gerettet = 0;
+  for (const p of products) {
+    if (p.priceUsd || Date.now() > priceEnd + 15 * 60000 || nachgeprueft >= 600) continue;
+    const c = cache[p.id];
+    if (!c || c.noPriceCheck === new Date().toISOString().slice(0, 10)) continue;
+    const m = /\/product\/(\w+)\/([^?]+)/.exec(p.litbuy || '');
+    if (!m) continue;
+    nachgeprueft++;
+    const info = await litbuyInfo(m[1], decodeURIComponent(m[2]));
+    const st = litbuyInfo.last || '';
+    if (!info && (!st || /JSON|spider|503|html/i.test(st))) { await sleep(1000); continue; }   // Litbuy hakt: nächstes Mal
+    c.noPriceCheck = new Date().toISOString().slice(0, 10);
+    const cny = info && info.cny, usd = info && info.usd;
+    if (cny || usd) { c.cny = c.cny || cny; c.usd = usd || c.usd; p.priceUsd = c.usd || Math.round(cny * rate * 100) / 100; gerettet++; }
+    await sleep(300);
+  }
+  console.log(`Ohne Preis nachgeprüft: ${nachgeprueft}, davon ${gerettet} mit Preis gefunden`);
+
+  await postprocess(products);
 
   await fs.writeFile(CACHE, JSON.stringify(cache, null, 1));
   await fs.writeFile(OUT, JSON.stringify({ updated: new Date().toISOString(), products }, null, 1));

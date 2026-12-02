@@ -64,3 +64,40 @@ footer nav{display:flex;flex-direction:column;gap:10px;color:#D4D4D8}
 .ishead{display:flex;flex-wrap:wrap;gap:20px;align-items:center;margin-top:20px;padding:20px;border:1px solid var(--line);border-radius:18px;background:#111114}
 .ishead img{width:120px;height:120px;object-fit:cover;border-radius:12px;border:1px solid var(--line)}
 .ishead .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+
+/* Merkliste */
+.card .merk{position:absolute;right:8px;top:8px;width:36px;height:36px;border-radius:999px;border:0;background:rgba(11,11,12,.72);color:#fff;display:flex;align-items:center;justify-content:center;transition:transform .12s}
+.card .merk:hover{transform:scale(1.08)}
+.card .merk.on{color:#FF4D6D}
+.merkbtn{gap:8px;position:relative}
+.merkbtn i{font-style:normal;font-size:12px;font-weight:800;background:var(--accent);color:#0B0B0C;border-radius:999px;padding:1px 7px}
+.merkbtn i:empty{display:none}
+@media (max-width:640px){.merkbtn span{display:none}}
+/* Kategorie-Kacheln mit Bild */
+.tile.pic{position:relative;overflow:hidden;background:#111114 var(--bg) center/cover no-repeat;justify-content:flex-end;gap:10px}
+.tile.pic:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(9,9,11,0) 30%,rgba(9,9,11,.92) 78%)}
+.tile.pic>*{position:relative}
+.tile.pic small{color:#D4D4D8}
+.tile.pic span{background:var(--accent);color:#0B0B0C}
+/* Abschnitts-Kopf */
+.sechead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.sechead h2.sec{margin:0}
+/* Outfits */
+.ogrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.ocard{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;transition:border-color .15s}
+.ocard:hover{border-color:var(--accent)}
+.ocard .oim{display:grid;grid-template-columns:1fr 1fr;gap:2px;background:#fff;aspect-ratio:1/1}
+.ocard .oim img{width:100%;height:100%;object-fit:cover;aspect-ratio:1/1}
+.ocard .tx{padding:14px 16px 16px;display:flex;flex-direction:column;gap:4px}
+.ocard b{font-family:Archivo,sans-serif;font-weight:900;text-transform:uppercase;font-size:22px}
+.ocard small{color:var(--muted);font-size:13px}
+.ocard em{font-style:normal;font-weight:800;color:var(--accent)}
+/* Creator-Seite */
+.creator{border:2px solid var(--accent);border-radius:24px;background:#111114;padding:clamp(20px,4vw,40px)}
+.creator .top{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-end;justify-content:space-between}
+.creator h2{margin:6px 0 0;font-family:Archivo,sans-serif;font-weight:900;text-transform:uppercase;font-size:clamp(52px,9vw,112px);line-height:.9}
+.ccode{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.ccode small{width:100%;color:var(--muted)}
+.ccode b{font-family:Archivo,sans-serif;font-size:30px;letter-spacing:.06em;border:2px dashed var(--accent);color:var(--accent);border-radius:12px;padding:4px 14px}
+.creator h3.sub{font-family:Archivo,sans-serif;font-weight:900;text-transform:uppercase;font-size:24px;margin:32px 0 14px}
+.listhead .acts{display:flex;flex-wrap:wrap;gap:10px}

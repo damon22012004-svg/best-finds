@@ -25,6 +25,8 @@ jobs:
         run: npm install --no-save sharp
       - name: Import starten
         run: node import.mjs
+      - name: Creator-Seiten bauen
+        run: node creators.mjs
       - name: Änderungen speichern
         run: |
           git config user.name "finds-bot"
