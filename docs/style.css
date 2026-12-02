@@ -58,3 +58,9 @@ footer .wrap{padding:40px 24px;display:flex;flex-wrap:wrap;gap:32px;justify-cont
 footer nav{display:flex;flex-direction:column;gap:10px;color:#D4D4D8}
 @media (max-width:640px){.tile{flex-basis:140px;min-height:240px}.tile strong{font-size:24px}.head{gap:12px}}
 .card em small.shop{display:block;font-style:normal;font-weight:400;font-size:11px;color:var(--muted)}
+
+.search .cam{width:46px;display:flex;align-items:center;justify-content:center;color:var(--muted);cursor:pointer;border-left:1px solid #2A2A30}
+.search .cam:hover{color:var(--accent)}
+.ishead{display:flex;flex-wrap:wrap;gap:20px;align-items:center;margin-top:20px;padding:20px;border:1px solid var(--line);border-radius:18px;background:#111114}
+.ishead img{width:120px;height:120px;object-fit:cover;border-radius:12px;border:1px solid var(--line)}
+.ishead .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}

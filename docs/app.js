@@ -32,6 +32,8 @@
       <a class="logo" href="#/"><i>${S.agent[0]}</i><span>${S.agent} <b>Best Finds</b></span></a>
       <form class="search" onsubmit="location.hash='#/suche/'+encodeURIComponent(this.q.value);return false">
         <input name="q" type="search" placeholder="Produkte oder Marken suchen" aria-label="Suchen" value="${esc(decodeURIComponent((route.match(/^suche\/(.*)/) || [])[1] || ''))}">
+        <label class="cam" title="Mit Foto suchen" aria-label="Mit Foto suchen"><input type="file" accept="image/*" data-imgsearch hidden>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></label>
         <span aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0B0B0C" stroke-width="2.5"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></span></form>
       <a class="btn" href="${esc(S.signup)}" target="_blank" rel="noopener">Registrieren</a>
     </div><nav class="cats" aria-label="Kategorien">
@@ -73,6 +75,47 @@
       ${filtered.length ? '' : '<div class="empty">Nichts gefunden. Probier einen anderen Begriff.</div>'}`;
   }
 
+  // ---------- Bildersuche (läuft komplett im Browser) ----------
+  const IS = { state: '', preview: '', hits: [] };
+  let model = null, emb = null;
+  function imgView() {
+    const lit = `<a class="btn ghost" href="https://litbuy.com/?inviteCode=91IATYBA1" target="_blank" rel="noopener">Bei Litbuy mit Foto suchen</a>`;
+    const top = `<div class="listhead"><a class="btn ghost" href="#/">← Zurück</a><h1>Bildersuche</h1></div>
+      <div class="ishead">${IS.preview ? `<img src="${IS.preview}" alt="Dein Foto">` : ''}<div>
+        <p class="muted">${IS.state === 'busy' ? 'Suche ähnliche Produkte …' : IS.state === 'load' ? 'Bilderkennung wird geladen (nur beim ersten Mal, ca. 12 MB) …' : IS.state === 'err' ? 'Das hat nicht geklappt. Versuch ein anderes Foto.' : IS.hits.length ? 'Die ähnlichsten Produkte zu deinem Foto:' : 'Lade ein Foto hoch – z. B. einen Screenshot aus TikTok.'}</p>
+        <div class="acts"><label class="btn">Anderes Foto<input type="file" accept="image/*" data-imgsearch hidden></label>${lit}</div></div></div>`;
+    return top + `<div class="grid" style="margin-top:20px">${IS.hits.map((p) => card(p)).join('')}</div>`;
+  }
+  async function imgSearch(file) {
+    if (!file) return;
+    IS.preview = URL.createObjectURL(file); IS.hits = []; IS.state = model ? 'busy' : 'load';
+    if (location.hash !== '#/bild') location.hash = '#/bild'; else render();
+    try {
+      if (!model) {
+        const T = await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.1');
+        const [proc, vis, ids, bin] = await Promise.all([
+          T.AutoProcessor.from_pretrained('Xenova/mobileclip_s0'),
+          T.CLIPVisionModelWithProjection.from_pretrained('Xenova/mobileclip_s0', { dtype: 'q8' }),
+          fetch(S.base + 'data/emb-ids.json').then((r) => r.json()),
+          fetch(S.base + 'data/emb.bin').then((r) => r.arrayBuffer())
+        ]);
+        model = { T, proc, vis }; emb = { ids, v: new Int8Array(bin) };
+        IS.state = 'busy'; render();
+      }
+      const img = await model.T.RawImage.fromBlob(file);
+      const { image_embeds } = await model.vis(await model.proc(img));
+      const q = image_embeds.normalize(2, -1).data;
+      const D = emb.ids.dim, byImg = new Map();
+      emb.ids.keys.forEach((k, i) => { let s = 0; for (let j = 0, o = i * D; j < D; j++) s += q[j] * emb.v[o + j]; byImg.set(k, s); });
+      const best = [...byImg.entries()].sort((a, b) => b[1] - a[1]).slice(0, 60);
+      const seen = new Set();
+      IS.hits = best.map(([k]) => ALL.find((p) => p.img === k)).filter((p) => p && !seen.has(p[S.linkKey]) && seen.add(p[S.linkKey])).slice(0, 48);
+      IS.state = 'done';
+    } catch (e) { console.error(e); IS.state = 'err'; }
+    if (location.hash === '#/bild') render();
+  }
+  document.addEventListener('change', (e) => { if (e.target.matches('[data-imgsearch]')) imgSearch(e.target.files[0]); });
+
   function render() {
     const r = location.hash.slice(2);
     let body;
@@ -83,6 +126,8 @@
       const q = decodeURIComponent(r.slice(6)).toLowerCase().trim();
       const words = q.split(/\s+/).filter(Boolean);
       body = list('Suche: ' + q, ALL.filter((p) => words.every((w) => (p.name + ' ' + (p.sub || '') + ' ' + p.seller + ' ' + (p.brand || '')).toLowerCase().includes(w))));
+    } else if (r === 'bild') {
+      body = imgView();
     } else body = home();
     app.innerHTML = head() + `<main><div class="wrap">${body}</div></main>
       <footer><div class="wrap"><div><div class="logo"><span>${S.agent} <b>Best Finds</b></span></div>
