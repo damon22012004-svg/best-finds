@@ -15,6 +15,8 @@
   const cnyOf = (p) => p.priceCny || (p.priceUsd ? p.priceUsd / 0.177 : null);   // Litbuy rechnet ca. 0,177 $/¥
   const price = (p) => { const c = cnyOf(p); return c ? '$' + (c * CNY_USD).toFixed(2) + ' <small class="shop">Shoppreis ¥' + Math.round(c) + '</small>' : (p.priceEur ? 'ca. ' + p.priceEur + ' €' : ''); };
   const group = (p) => { const m = p.name.match(/Air Jordan \d+/i); return m ? m[0] : (p.brand || p.sub || p.seller); };
+  // Gleiches Produkt (gleicher Link) nur einmal zeigen – z. B. wenn es in mehreren Sheet-Abschnitten steht
+  const U = (arr) => { const seen = new Set(); return arr.filter((p) => { const k = p[S.linkKey]; if (seen.has(k)) return false; seen.add(k); return true; }); };
   const isNew = (p) => p.firstSeen && (Date.now() - new Date(p.firstSeen)) / 864e5 < 7;
 
   function card(p, badge) {
@@ -44,10 +46,10 @@
   function home() {
     const women = ALL.filter((p) => p.category === 'women');
     const subs = ['Alle', ...new Set(women.map((p) => p.sub).filter(Boolean))];
-    const wl = (wsub === 'Alle' ? women : women.filter((p) => p.sub === wsub)).slice(0, 12);
-    const fresh = [...ALL].filter((p) => p.img).sort((a, b) => (b.firstSeen || '').localeCompare(a.firstSeen || '')).slice(0, 14);
-    const mine = ALL.filter((p) => p.mine && p.img);
-    const rows = ORDER.filter((c) => c !== 'women').map((c) => [c, ALL.filter((p) => p.category === c)]).filter(([, l]) => l.length);
+    const wl = U(wsub === 'Alle' ? women : women.filter((p) => p.sub === wsub)).slice(0, 12);
+    const fresh = U([...ALL].filter((p) => p.img).sort((a, b) => (b.firstSeen || '').localeCompare(a.firstSeen || ''))).slice(0, 14);
+    const mine = U(ALL.filter((p) => p.mine && p.img));
+    const rows = ORDER.filter((c) => c !== 'women').map((c) => [c, U(ALL.filter((p) => p.category === c))]).filter(([, l]) => l.length);
     return `<div class="hero"><div class="kicker">${S.agent} Best Finds</div>
       <h1>Die besten Finds.<br>Direkt über ${S.agent}.</h1>
       <p>Alle Finds unserer Creator an einem Ort. Aussuchen, über ${S.agent} bestellen, nach Deutschland liefern lassen.</p>
@@ -65,6 +67,7 @@
   }
 
   function list(title, items, groups) {
+    items = U(items);
     const g = groups ? ['Alle', ...Object.entries(items.reduce((m, p) => ((m[groups(p)] = (m[groups(p)] || 0) + 1), m), {})).sort((a, b) => b[1] - a[1]).map(([k]) => k)] : [];
     const filtered = groups && gsub !== 'Alle' ? items.filter((p) => groups(p) === gsub) : items;
     return `<div class="listhead"><a class="btn ghost" href="#/">← Zurück</a><h1>${esc(title)}</h1>
