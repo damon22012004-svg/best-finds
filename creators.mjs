@@ -18,7 +18,7 @@ for (const c of creators) {
   if (!/^[a-z0-9-]{2,30}$/.test(slug) || RESERVED.has(slug)) { console.warn('Ungültiger Slug, übersprungen:', c.slug); continue; }
   const site = {
     agent: 'Litbuy', accent: '#FFD21F', base: '../', code: c.code, linkKey: 'litbuy',
-    signup: 'https://litbuy.com/register?inviteCode=' + c.invite, discord: '#', tiktok: c.tiktok || 'https://www.tiktok.com/@damon.be',
+    signup: 'https://litbuy.com/register?inviteCode=' + c.invite, discord: c.discord || 'https://discord.gg/b77dWy5mwv', tiktok: c.tiktok || 'https://www.tiktok.com/@damon.be',
     creator: { slug, name: c.name, code: c.code, invite: c.invite, usfans: c.usfans || '' }
   };
   const html = `<!doctype html>
