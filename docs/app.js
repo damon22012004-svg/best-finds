@@ -125,12 +125,52 @@
     </div><nav class="cats" aria-label="Kategorien">
       <a class="chip ${route === 'neu' ? 'on' : 'hl'}" href="#/neu">Neu heute</a>
       ${cats.map((c) => `<a class="chip ${route === 'k/' + c ? 'on' : c === 'women' ? 'hl' : ''}" href="#/k/${c}">${CAT[c]}</a>`).join('')}
-    </nav></div></header>`;
+    </nav>${catIcons()}</div></header>`;
   }
 
   function tile(c, count, href) {
     const bg = TILE_IMG[c] ? ` style="--bg:url('${S.base}img/tiles/${c}.jpg')"` : '';
     return `<a class="tile${bg ? ' pic' : ''}" href="${href || '#/k/' + c}"${bg}><strong>${CAT[c] || c}</strong><small>${count}</small><span>Alle ansehen</span></a>`;
+  }
+
+  // ---------- Handy-Ansicht: Kategorie-Symbole, Kategorie-Banner, Leiste unten ----------
+  const catCount = (c) => (c === 'outfits' ? OUTFITS.length : ALL.filter((p) => p.category === c).length);
+  const catImg = (c) => {
+    if (TILE_IMG[c]) return `${S.base}img/tiles/${c}.jpg`;
+    const p = ALL.find((x) => x.category === c && x.img);
+    return p ? S.base + p.img : '';
+  };
+  const shownCats = () => ORDER.filter((c) => catCount(c) > 0);
+  function catIcons() {
+    const route = location.hash.slice(2);
+    const nd = newestDay(); const np = ALL.find((p) => p.firstSeen === nd && p.img);
+    const items = [['neu', 'Neu', '#/neu', np ? S.base + np.img : catImg('shoes')], ...shownCats().slice(0, 6).map((c) => [c, CAT[c].replace('Caps & Accessoires', 'Accessoires').replace('Home & Lifestyle', 'Lifestyle'), '#/k/' + c, catImg(c)])];
+    return `<nav class="icats" aria-label="Kategorien">${items.map(([k, n, h, im]) => `<a href="${h}" class="${route === (k === 'neu' ? 'neu' : 'k/' + k) ? 'on' : ''}"><span${im ? ` style="background-image:url('${im}')"` : ''}></span><b>${esc(n)}</b></a>`).join('')}
+      <a href="#/kat" class="${route === 'kat' ? 'on' : ''}"><span class="more">•••</span><b>Mehr</b></a></nav>`;
+  }
+  function catBanners(limit) {
+    const cs = shownCats().slice(0, limit || 99);
+    return `<div class="cbgrid">${cs.map((c) => { const im = catImg(c); return `<a class="cb" href="#/k/${c}"${im ? ` style="--bg:url('${im}')"` : ''}><b>${esc(CAT[c])}</b><small>${catCount(c)} ${c === 'outfits' ? 'Looks' : 'Produkte'}</small><i>→</i></a>`; }).join('')}</div>`;
+  }
+  function catsPage() {
+    const extra = [['#/neu', 'Neu heute', catImg('shoes')], ['#/beliebt', 'Deals & Beliebt', catImg('jackets')], ['#/merkliste', 'Merkliste', catImg('hoodies')]];
+    if (ALL.some((p) => p.mine)) extra.push(['#/k/mine', 'Damons Orders', catImg('tees')]);
+    return `<div class="listhead"><a class="btn ghost" href="#/">← Zurück</a><h1>Kategorien</h1></div>
+      <div style="margin-top:20px">${catBanners()}</div>
+      <h2 class="sec" style="margin-top:32px">Mehr entdecken</h2>
+      <div class="cbgrid">${extra.map(([h, n, im]) => `<a class="cb" href="${h}" style="--bg:url('${im}')"><b>${esc(n)}</b><i>→</i></a>`).join('')}
+        <label class="cb cam"><input type="file" accept="image/*" data-imgsearch hidden><b>Mit Foto suchen</b><small>Screenshot hochladen</small><i>→</i></label></div>`;
+  }
+  function tabbar() {
+    const r = location.hash.slice(2);
+    const ic = {
+      home: '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+      kat: '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
+      deals: '<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/>',
+      merk: '<path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.2 3 4.5 6.6 4.5c2.1 0 3.6 1.2 5.4 3.2 1.8-2 3.3-3.2 5.4-3.2 3.6 0 5.7 3.7 4.2 7.2C19.5 16.4 12 21 12 21z"/>'
+    };
+    const t = [['home', 'Home', '#/', r === '' || r === '/'], ['kat', 'Kategorien', '#/kat', r === 'kat' || r.startsWith('k/')], ['deals', 'Deals', '#/beliebt', r === 'beliebt'], ['merk', 'Merkliste', '#/merkliste', r === 'merkliste']];
+    return `<nav class="tabbar" aria-label="Navigation">${t.map(([k, n, h, on]) => `<a href="${h}" class="${on ? 'on' : ''}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">${ic[k]}</svg><b>${n}</b>${k === 'merk' ? '<i data-merkcount>' + (MERK.length || '') + '</i>' : ''}</a>`).join('')}</nav>`;
   }
 
   function newestDay() { return ALL.reduce((m, p) => (p.firstSeen > m ? p.firstSeen : m), ''); }
@@ -159,6 +199,7 @@
     const mine = U(ALL.filter((p) => p.mine));
     const rows = ORDER.filter((c) => c !== 'women' && c !== 'outfits').map((c) => [c, U(ALL.filter((p) => p.category === c))]).filter(([, l]) => l.length);
     return `${S.creator ? creatorBlock() : `${slider()}`}
+    <section class="cbsec"><div class="sechead"><h2 class="sec">Kategorien</h2><a class="btn ghost" href="#/kat">Alle ansehen →</a></div>${catBanners(6)}</section>
     ${today.length ? `<section id="finds"><div class="sechead"><h2 class="sec">Neu heute</h2><a class="btn ghost" href="#/neu">Alle ${today.length} ansehen →</a></div>
       <div class="scroll">${today.slice(0, 14).map((p) => card(p, true)).join('')}</div></section>` : ''}
     ${pop.length ? `<section><h2 class="sec">Beliebt</h2><div class="scroll">${pop.map((p) => card(p)).join('')}</div></section>` : ''}
@@ -276,13 +317,15 @@
       const q = decodeURIComponent(r.slice(6)).toLowerCase().trim();
       const words = q.split(/\s+/).filter(Boolean);
       body = list('Suche: ' + q, ALL.filter((p) => words.every((w) => (p.name + ' ' + (p.sub || '') + ' ' + p.seller + ' ' + (p.brand || '')).toLowerCase().includes(w))));
+    } else if (r === 'kat') {
+      body = catsPage();
     } else if (r === 'bild') {
       body = imgView();
     } else body = home();
     app.innerHTML = head() + `<main><div class="wrap">${body}</div></main>
       <footer><div class="wrap"><div><div class="logo"><span>${S.agent} <b>Best Finds</b></span></div>
       <p class="muted">Wir finden die Looks, du bestellst über ${S.agent}.</p></div>
-      <nav><a href="${esc(S.discord || '#')}">Discord</a><a href="${esc(S.tiktok || '#')}">TikTok</a><a href="${S.base}impressum.html">Impressum</a><a href="${S.base}datenschutz.html">Datenschutz</a></nav></div></footer>`;
+      <nav><a href="${esc(S.discord || '#')}">Discord</a><a href="${esc(S.tiktok || '#')}">TikTok</a><a href="${S.base}impressum.html">Impressum</a><a href="${S.base}datenschutz.html">Datenschutz</a></nav></div></footer>${tabbar()}`;
   }
 
   function refreshMerk() {
