@@ -318,6 +318,9 @@ async function main() {
     const fixEnd = Date.now() + (cfg.coverFixMinutes || 45) * 60000;
     const sha = (buf) => crypto.createHash('sha1').update(buf).digest('hex');
     const groups = new Map(), used = new Set();
+    // Verkäufer mit "yupooImages" bekommen ihre Bilder von yupoo-images.mjs (mit Bilderkennung)
+    const ownPass = new Set(cfg.sellers.filter((s) => s.yupooImages).map((s) => s.name + ':'));
+    const handledElsewhere = (k) => ownPass.has(k.slice(0, k.indexOf(':') + 1));
     for (const [key, c] of Object.entries(cache)) {
       if (!c || c.skip || !c.img) continue;
       const buf = await fs.readFile(path.join(SITE, c.img)).catch(() => null);
@@ -330,10 +333,10 @@ async function main() {
     for (const keys of groups.values()) {
       const refs = new Set(keys.map((k) => { const r = cache[k].ref || {}; return r.platform + ':' + (r.id || cache[k].weidianId); }));
       if (keys.length < 2 || refs.size < 2) continue;   // gleiches Produkt doppelt -> regelt die Seite selbst
-      for (const k of keys) if (cache[k].album && !cache[k].coverFixed) todo.push(k);
+      for (const k of keys) if (cache[k].album && !cache[k].coverFixed && !handledElsewhere(k)) todo.push(k);
     }
     // Produkte ganz ohne Bild: auch aus dem Album holen
-    for (const [k, c] of Object.entries(cache)) if (c && !c.skip && !c.img && c.album && !c.coverFixed) todo.unshift(k);
+    for (const [k, c] of Object.entries(cache)) if (c && !c.skip && !c.img && c.album && !c.coverFixed && !handledElsewhere(k)) todo.unshift(k);
     console.log(`\n== Gleiche Titelbilder: ${todo.length} Produkte bekommen ein eigenes Foto ==`);
     let fixed = 0;
     for (const k of todo) {
@@ -441,7 +444,8 @@ async function main() {
         // Bild: erst Yupoo-Cover (mit Referer), sonst erstes Bild der Weidian-Seite
         const file = `${s.name.toLowerCase()}-${a.id}.jpg`;
         let img = a.cover ? await get(a.cover, { referer: s.yupoo + '/', binary: true }) : null;
-        if ((!img || img.length < 5000) && ref.platform === 'weidian') {
+        // yupooImages: keine Weidian-/Litbuy-Bilder (dort zensiert) – yupoo-images.mjs sucht danach ein Albumfoto aus
+        if ((!img || img.length < 5000) && ref.platform === 'weidian' && !s.yupooImages) {
           const w = await weidianImage(ref.id);
           if (w) img = await get(w + '?w=800&h=800', { binary: true });
         }
@@ -449,7 +453,7 @@ async function main() {
         let cnyFinal = cny;
         if (!saved || !cnyFinal) {
           const info = await litbuyInfo(ref.platform, ref.id);
-          if (info && !saved && info.img) saved = await saveImage(await get(info.img, { binary: true }), file, cfg.imageSize);
+          if (info && !saved && info.img && !s.yupooImages) saved = await saveImage(await get(info.img, { binary: true }), file, cfg.imageSize);
           if (info && !cnyFinal) cnyFinal = info.cny;
         }
         c = cache[key] = { name, cny: cnyFinal, ref, cat, img: saved, album: albumUrl, brand, firstSeen: new Date().toISOString().slice(0, 10) };
@@ -469,7 +473,7 @@ async function main() {
         c.litbuyTried = true;
         if (info) {
           if (!c.cny && info.cny) c.cny = info.cny;
-          if (!c.img && info.img) c.img = await saveImage(await get(info.img, { binary: true }), `${s.name.toLowerCase()}-${a.id}.jpg`, cfg.imageSize);
+          if (!c.img && info.img && !s.yupooImages) c.img = await saveImage(await get(info.img, { binary: true }), `${s.name.toLowerCase()}-${a.id}.jpg`, cfg.imageSize);
         }
         await sleep(300);
       }

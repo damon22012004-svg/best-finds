@@ -29,6 +29,7 @@
     },
     {
       "name": "TopHotFashion",
+      "yupooImages": true,
       "yupoo": "https://tophotfashion.x.yupoo.com",
       "category": "auto",
       "skipCategories": [
@@ -120,6 +121,7 @@
     },
     {
       "name": "HuskyReps",
+      "yupooImages": true,
       "yupoo": "https://huskyreps.x.yupoo.com",
       "category": "auto",
       "skipCategories": [

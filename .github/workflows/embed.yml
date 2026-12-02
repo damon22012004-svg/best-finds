@@ -2,7 +2,7 @@ name: Bildersuche aktualisieren
 
 on:
   workflow_run:                       # läuft automatisch, sobald "Produkte aktualisieren" fertig ist
-    workflows: ['Produkte aktualisieren']
+    workflows: ['Produkte aktualisieren', 'Yupoo-Bilder']
     types: [completed]
   workflow_dispatch:                  # Button "Run workflow" zum manuellen Starten
 

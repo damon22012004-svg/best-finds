@@ -1,0 +1,43 @@
+name: Yupoo-Bilder
+
+on:
+  workflow_run:                       # läuft automatisch, sobald "Produkte aktualisieren" fertig ist
+    workflows: ['Produkte aktualisieren']
+    types: [completed]
+  workflow_dispatch:                  # Button "Run workflow" zum manuellen Starten
+
+permissions:
+  contents: write
+
+concurrency:
+  group: yupoo-images
+  cancel-in-progress: false
+
+jobs:
+  yupoo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Werkzeuge installieren
+        run: npm install --no-save sharp @huggingface/transformers@3.7.1 --onnxruntime-node-install-cuda=skip
+      - name: Modell zwischenspeichern
+        uses: actions/cache@v4
+        with:
+          path: node_modules/@huggingface/transformers/.cache
+          key: clip-vit-b32
+      - name: Echte Fotos aus den Yupoo-Alben holen
+        run: node yupoo-images.mjs
+        env:
+          YUPOO_MINUTES: '200'
+      - name: Änderungen speichern
+        run: |
+          git config user.name "finds-bot"
+          git config user.email "finds-bot@users.noreply.github.com"
+          git add -A docs cache.json
+          git diff --cached --quiet || git commit -m "Yupoo-Bilder aktualisiert $(date +'%d.%m.%Y')"
+          git pull --rebase -X theirs || true
+          git push
