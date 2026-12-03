@@ -43,7 +43,7 @@ window.SITE = ${JSON.stringify(site)};
 <body>
 <div id="app"><p style="padding:40px;color:#888">Lädt …</p></div>
 <script src="../app.js?v=202612031748"></script>
-<script src="../welcome.js?v=202612031713"></script>
+<script src="../welcome.js?v=202612031748"></script>
 </body>
 </html>
 `;
