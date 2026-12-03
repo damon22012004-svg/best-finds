@@ -1,0 +1,45 @@
+name: Größentabellen
+
+on:
+  workflow_run:                       # läuft automatisch, sobald "Yupoo-Bilder" fertig ist
+    workflows: ['Yupoo-Bilder']
+    types: [completed]
+  workflow_dispatch:                  # Button "Run workflow" zum manuellen Starten
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sizecharts
+  cancel-in-progress: false
+
+jobs:
+  sizes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Texterkennung installieren
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq tesseract-ocr tesseract-ocr-chi-sim
+      - name: Werkzeuge installieren
+        run: npm install --no-save sharp @huggingface/transformers@3.7.1 --onnxruntime-node-install-cuda=skip
+      - name: Modell zwischenspeichern
+        uses: actions/cache@v4
+        with:
+          path: node_modules/@huggingface/transformers/.cache
+          key: clip-vit-b32
+      - name: Größentabellen suchen und auslesen
+        run: node sizecharts.mjs
+        env:
+          SC_MINUTES: '200'
+      - name: Änderungen speichern
+        run: |
+          git config user.name "finds-bot"
+          git config user.email "finds-bot@users.noreply.github.com"
+          git add -A docs/data/sizes.json docs/img/sc sizecache.json
+          git diff --cached --quiet || git commit -m "Größentabellen aktualisiert $(date +'%d.%m.%Y')"
+          git pull --rebase -X theirs || true
+          git push

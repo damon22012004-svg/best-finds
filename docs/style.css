@@ -206,3 +206,33 @@ footer nav{display:flex;flex-direction:column;gap:10px;color:#D4D4D8}
   body{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
   .ag-switch{bottom:calc(80px + env(safe-area-inset-bottom))!important}
 }
+
+/* Größenrechner */
+.card .szb{position:absolute;left:8px;top:8px;height:30px;padding:0 10px 0 8px;border-radius:999px;border:0;background:rgba(255,255,255,.92);color:#0B0B0C;display:flex;align-items:center;gap:5px;font:600 12px/1 inherit;box-shadow:0 1px 4px rgba(0,0,0,.15)}
+.card .szb:hover{background:var(--accent)}
+.szlayer{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px}
+.szlayer[hidden]{display:none}
+body.noscroll{overflow:hidden}
+.szbox{position:relative;background:#fff;color:#0B0B0C;border-radius:18px;padding:22px;width:100%;max-width:440px;max-height:92vh;overflow:auto}
+.szbox h3{margin:0 0 4px;font-size:20px}
+.szbox .muted{margin:0 0 12px;font-size:13px}
+.szx{position:absolute;right:12px;top:10px;border:0;background:none;font-size:26px;line-height:1;cursor:pointer;color:#666}
+.szf{display:flex;gap:10px;margin-bottom:10px}
+.szf label{flex:1;font-size:12px;font-weight:600;color:#555}
+.szf span{display:flex;align-items:center;gap:6px;margin-top:4px;font-weight:400}
+.szf input{width:100%;padding:10px;border:1.5px solid #ddd;border-radius:10px;font-size:16px}
+.seg{display:flex;background:#F2F2F2;border-radius:10px;padding:3px;margin-bottom:8px}
+.seg button{flex:1;border:0;background:none;padding:8px;border-radius:8px;font:600 13px inherit;cursor:pointer;color:#555}
+.seg button.on{background:#fff;color:#0B0B0C;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.szres{background:#FFF8D6;border-radius:14px;padding:14px;margin:10px 0;text-align:center}
+.szres small{display:block;font-size:12px;color:#666}
+.szres b{display:block;font-size:40px;line-height:1.1;margin:2px 0}
+.szres p{margin:0;font-size:13px;color:#333}
+.sztab{overflow:auto;margin:8px 0}
+.sztab table{width:100%;border-collapse:collapse;font-size:13px;text-align:center}
+.sztab th,.sztab td{padding:6px;border-bottom:1px solid #eee}
+.sztab tr.on td{background:var(--accent);font-weight:700}
+.szbox details{margin:8px 0;font-size:13px}
+.szbox details img{width:100%;margin-top:8px;border-radius:8px}
+.szbox .sznote{margin-top:6px}
+.szbox .btn{display:block;text-align:center;margin-top:6px}

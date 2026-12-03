@@ -53,11 +53,90 @@
   const isNew = (p) => p.firstSeen && (Date.now() - new Date(p.firstSeen)) / 864e5 < 7;
   const heart = (on) => `<svg width="18" height="18" viewBox="0 0 24 24" fill="${on ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2.2"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.2 3 4.5 6.6 4.5c2.1 0 3.6 1.2 5.4 3.2 1.8-2 3.3-3.2 5.4-3.2 3.6 0 5.7 3.7 4.2 7.2C19.5 16.4 12 21 12 21z"/></svg>`;
 
+  // ---------- Größenrechner ----------
+  // Mit Größentabelle des Verkäufers (data/sizes.json): Maße vergleichen. Ohne: Schätzung nach Produktart.
+  const CLOTHES = new Set(['jackets', 'hoodies', 'tees', 'pants', 'shorts', 'archive']);
+  const WOMEN_SUBS = /jacke|sweater|polo|kleid|rock|top|shorts|hoodie|hose|t-shirt/i;
+  const NO_SIZE = /\b(cap|hat|beanie|belt|bag|wallet|sock|glasses|ring|necklace|bracelet|shoe|sneaker|boot)s?\b|帽|包|袜|皮带|眼镜|鞋|靴/i;
+  function needsSize(p) { return (CLOTHES.has(p.category) || (p.category === 'women' && WOMEN_SUBS.test(p.sub || ''))) && !NO_SIZE.test(p.name || ''); }
+  const RULER = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M3 15.5 15.5 3 21 8.5 8.5 21z"/><path d="M7 12l2 2M10 9l2 2M13 6l2 2"/></svg>';
+  let SIZES = null;
+  const loadSizes = () => SIZES ? Promise.resolve(SIZES) : fetch(S.base + 'data/sizes.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : {})).catch(() => ({})).then((d) => (SIZES = d));
+  const LETTERS = ['XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL', '4XL'];
+  const isBottom = (p) => p.category === 'pants' || p.category === 'shorts' || /hose|shorts|rock/i.test(p.sub || '') || /\b(pants|jeans|trousers|shorts|joggers|cargo|denim)\b|裤/i.test(p.name || '');
+  // Körpermaße grob aus Größe + Gewicht schätzen (Umfang in cm)
+  function body(m) {
+    const bmi = m.w / Math.pow(m.h / 100, 2);
+    return m.g === 'f' ? { chest: 56 + 1.6 * bmi, waist: 26 + 2.0 * bmi } : { chest: 60 + 1.7 * bmi, waist: 30 + 2.2 * bmi };
+  }
+  const EASE = { top: { tight: 6, normal: 12, over: 22 }, jacket: { tight: 10, normal: 16, over: 26 }, bottom: { tight: -2, normal: 0, over: 3 } };
+  function recommend(p, chart, m) {
+    const b = body(m), bottom = isBottom(p), jacket = p.category === 'jackets' || /jacke/i.test(p.sub || '');
+    const ease = (bottom ? EASE.bottom : jacket ? EASE.jacket : EASE.top)[m.fit];
+    const key = bottom ? 'waist' : 'chest';
+    const need = b[key] + ease;
+    if (chart && chart.sizes && chart[key]) {
+      const vals = chart[key];
+      let i = vals.findIndex((v) => v >= need);
+      const over = i < 0; if (over) i = vals.length - 1;
+      const diff = Math.round(vals[i] - b[key]);
+      return { size: chart.sizes[i], exact: true, over, idx: i,
+        why: `${bottom ? 'Bund' : 'Brustumfang'} des Teils in ${chart.sizes[i]}: ${Math.round(vals[i])} cm · dein geschätzter Umfang: ${Math.round(b[key])} cm (${diff >= 0 ? '+' : ''}${diff} cm Spielraum)` };
+    }
+    // Schätzung ohne Tabelle: EU-Größe aus dem Körperumfang, +1 weil chinesische Größen meist kleiner ausfallen
+    const steps = bottom ? (m.g === 'f' ? [66, 72, 78, 84, 90, 96, 102] : [72, 78, 84, 90, 96, 102, 108]) : (m.g === 'f' ? [82, 88, 94, 100, 106, 112, 118] : [88, 96, 104, 112, 120, 128, 136]);
+    let i = steps.findIndex((v) => b[key] < v); if (i < 0) i = steps.length;
+    i = Math.min(LETTERS.length - 1, i + 1 + (m.fit === 'over' ? 1 : 0) - (m.fit === 'tight' ? 1 : 0));
+    return { size: LETTERS[Math.max(0, i)], exact: false, why: 'Schätzung nach Produktart – chinesische Größen fallen meist eine Nummer kleiner aus, das ist schon eingerechnet.' + (bottom ? ` Bundweite ca. W${Math.round(b.waist / 2.54)}.` : '') };
+  }
+  let szP = null, szChart = null;
+  const szM = () => Object.assign({ h: '', w: '', g: 'm', fit: 'normal' }, store.get('bf-size', {}));
+  function sizeHtml() {
+    const p = szP, c = szChart, m = szM();
+    const ok = m.h >= 120 && m.h <= 230 && m.w >= 30 && m.w <= 250;
+    const r = ok ? recommend(p, c, m) : null;
+    const seg = (k, opts) => `<div class="seg">${opts.map(([v, l]) => `<button type="button" class="${m[k] === v ? 'on' : ''}" data-szset="${k}" data-v="${v}">${l}</button>`).join('')}</div>`;
+    const cols = c && c.sizes ? ['chest', 'waist', 'length', 'shoulder'].filter((k) => c[k]) : [];
+    const LBL = { chest: 'Brust (Umfang)', waist: 'Bund (Umfang)', length: 'Länge', shoulder: 'Schulter' };
+    return `<div class="szbox" role="dialog" aria-modal="true" aria-label="Größenrechner">
+      <button class="szx" data-szclose aria-label="Schließen">×</button>
+      <h3>Welche Größe passt dir?</h3><p class="muted">${esc(nice(p.name))}</p>
+      <div class="szf"><label>Größe <span><input type="number" inputmode="numeric" data-szin="h" value="${esc(m.h)}" placeholder="180"> cm</span></label>
+        <label>Gewicht <span><input type="number" inputmode="numeric" data-szin="w" value="${esc(m.w)}" placeholder="75"> kg</span></label></div>
+      ${seg('g', [['m', 'Mann'], ['f', 'Frau']])}
+      ${seg('fit', [['tight', 'Eng'], ['normal', 'Normal'], ['over', 'Oversized']])}
+      <div class="szres">${r ? `<small>${r.exact ? 'Laut Größentabelle des Verkäufers' : 'Unsere Empfehlung'}</small><b>${esc(r.size)}</b><p>${esc(r.why)}${r.over ? ' Auch die größte Größe ist knapp – lieber eine andere Variante wählen.' : ''}</p>`
+        : '<p class="muted">Gib deine Größe und dein Gewicht ein.</p>'}</div>
+      ${cols.length ? `<div class="sztab"><table><tr><th>Größe</th>${cols.map((k) => `<th>${LBL[k]}</th>`).join('')}</tr>${c.sizes.map((s, i) => `<tr class="${r && r.exact && r.idx === i ? 'on' : ''}"><td>${esc(s)}</td>${cols.map((k) => `<td>${Math.round(c[k][i])}</td>`).join('')}</tr>`).join('')}</table></div>` : ''}
+      ${c && c.img ? `<details ${cols.length ? '' : 'open'}><summary>Original-Größentabelle vom Verkäufer</summary><img src="${S.base}${esc(c.img)}" alt="Größentabelle" loading="lazy"></details>` : ''}
+      <p class="muted sznote">Maße sind Richtwerte (±2 cm). Im Zweifel lieber eine Nummer größer.</p>
+      <a class="btn" href="${esc(link(p))}" target="_blank" rel="noopener" data-sztrack>Bei ${S.agent} ansehen →</a></div>`;
+  }
+  const szLayer = document.createElement('div'); szLayer.className = 'szlayer'; szLayer.hidden = true; document.body.appendChild(szLayer);
+  function openSize(id) {
+    szP = BYID.get(id); if (!szP) return;
+    szChart = null; szLayer.innerHTML = sizeHtml(); szLayer.hidden = false; document.body.classList.add('noscroll');
+    loadSizes().then((d) => { if (szP && szP.id === id) { szChart = d[id] || null; szLayer.innerHTML = sizeHtml(); } });
+  }
+  function closeSize() { szLayer.hidden = true; szLayer.innerHTML = ''; szP = null; document.body.classList.remove('noscroll'); }
+  szLayer.addEventListener('click', (e) => {
+    if (e.target === szLayer || e.target.closest('[data-szclose]')) return closeSize();
+    const b = e.target.closest('[data-szset]');
+    if (b) { const m = szM(); m[b.dataset.szset] = b.dataset.v; store.set('bf-size', m); szLayer.innerHTML = sizeHtml(); }
+    if (e.target.closest('[data-sztrack]') && szP) track(szP.id);
+  });
+  szLayer.addEventListener('change', (e) => {
+    const i = e.target.closest('[data-szin]'); if (!i) return;
+    const m = szM(); m[i.dataset.szin] = +i.value || ''; store.set('bf-size', m); szLayer.innerHTML = sizeHtml();
+  });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !szLayer.hidden) closeSize(); });
+
   function card(p, badge) {
     const img = p.img ? `<img loading="lazy" src="${S.base}${esc(p.img)}" alt="${esc(nice(p.name))}">` : 'Kein Bild';
     return `<a class="card" href="${esc(link(p))}" target="_blank" rel="noopener" data-id="${esc(p.id)}">
       <span class="im">${img}${badge && isNew(p) ? '<span class="new">NEU</span>' : ''}
-        <button class="merk ${isMerk(p.id) ? 'on' : ''}" data-merk="${esc(p.id)}" aria-label="Merken" title="Auf die Merkliste">${heart(isMerk(p.id))}</button></span>
+        <button class="merk ${isMerk(p.id) ? 'on' : ''}" data-merk="${esc(p.id)}" aria-label="Merken" title="Auf die Merkliste">${heart(isMerk(p.id))}</button>
+        ${needsSize(p) ? `<button class="szb" data-size="${esc(p.id)}" aria-label="Größe berechnen" title="Welche Größe passt mir?">${RULER}<span>Größe</span></button>` : ''}</span>
       <span class="tx"><b>${esc(nice(p.name))}</b><small>${esc(p.sub || p.seller)}</small><em>${price(p)}</em></span></a>`;
   }
 
@@ -337,6 +416,8 @@
   app.addEventListener('click', (e) => {
     const m = e.target.closest('[data-merk]');
     if (m) { e.preventDefault(); e.stopPropagation(); toggleMerk(m.dataset.merk); if (location.hash === '#/merkliste') { const y = window.scrollY; render(); window.scrollTo(0, y); } else refreshMerk(); return; }
+    const sz = e.target.closest('[data-size]');
+    if (sz) { e.preventDefault(); e.stopPropagation(); openSize(sz.dataset.size); return; }
     const all = e.target.closest('[data-merkall]');
     if (all) { all.dataset.merkall.split(',').forEach((id) => { if (!isMerk(id)) toggleMerk(id); }); refreshMerk(); all.textContent = '♥ Gemerkt'; return; }
     if (e.target.closest('[data-merkclear]')) { MERK = []; store.set('bf-merk', MERK); render(); return; }
