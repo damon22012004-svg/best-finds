@@ -18,6 +18,7 @@ for (const [seller, subs] of Object.entries(cand)) {
     const base = `https://${sub}.x.yupoo.com`;
     const r = await get(base + '/albums');
     await sleep(700);
+    if (sub === "1to1") console.log("DEBUG1to1", r.status, r.loc, r.text.slice(0, 3000).replace(/\s+/g, " "));
     if (r.status !== 200) { console.log(`${seller}\t${sub}\tHTTP ${r.status} ${r.loc}`); continue; }
     const title = (r.text.match(/<title>([^<]*)<\/title>/) || [])[1] || '';
     const pw = /password|密码|showpassword|album__password/i.test(r.text) && !/album__main/.test(r.text);
