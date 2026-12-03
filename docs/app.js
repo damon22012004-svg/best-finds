@@ -3,9 +3,9 @@
 (function () {
   const S = Object.assign({ agent: 'Litbuy', accent: '#FFD21F', base: './', code: 'DAMON', signup: '#', linkKey: 'litbuy', track: '' }, window.SITE || {});
   document.documentElement.style.setProperty('--accent', S.accent);
-  const CAT = { women: 'Women', outfits: 'Outfits', archive: 'Archive', shoes: 'Schuhe', jackets: 'Jacken', hoodies: 'Hoodies', tees: 'T-Shirts', pants: 'Hosen', shorts: 'Shorts', acc: 'Caps & Accessoires', other: 'Home & Lifestyle' };
+  const CAT = { mine: 'Damons Orders', women: 'Women', outfits: 'Outfits', archive: 'Archive', shoes: 'Schuhe', jackets: 'Jacken', hoodies: 'Hoodies', tees: 'T-Shirts', pants: 'Hosen', shorts: 'Shorts', acc: 'Caps & Accessoires', other: 'Home & Lifestyle' };
   const ORDER = ['women', 'outfits', 'archive', 'shoes', 'jackets', 'hoodies', 'tees', 'pants', 'shorts', 'acc', 'other'];
-  const TILE_IMG = { outfits: 1, archive: 1, shoes: 1, jackets: 1, hoodies: 1, tees: 1, pants: 1, shorts: 1, acc: 1, other: 1 };
+  const TILE_IMG = { mine: 1, outfits: 1, archive: 1, shoes: 1, jackets: 1, hoodies: 1, tees: 1, pants: 1, shorts: 1, acc: 1, other: 1 };
   const PAGE = 48;
   const app = document.getElementById('app');
   let ALL = [], BYID = new Map(), OUTFITS = [], CREATORS = [], POPULAR = [], shown = PAGE, wsub = 'Alle', gsub = 'Alle';
@@ -353,7 +353,7 @@
   }
   function catsPage() {
     const extra = [['#/neu', 'Neu heute', catImg('shoes')], ['#/beliebt', 'Deals & Beliebt', catImg('jackets')], ['#/merkliste', 'Merkliste', catImg('hoodies')]];
-    if (ALL.some((p) => p.mine)) extra.push(['#/k/mine', 'Damons Orders', catImg('tees')]);
+    if (ALL.some((p) => p.mine)) extra.push(['#/k/mine', 'Damons Orders', catImg('mine')]);
     return `<div class="listhead"><a class="btn ghost" href="#/">← Zurück</a><h1>Kategorien</h1></div>
       <div style="margin-top:20px">${catBanners()}</div>
       <h2 class="sec" style="margin-top:32px">Mehr entdecken</h2>
@@ -409,7 +409,7 @@
       <a class="btn" href="#/k/women">Alle ansehen →</a></div>
       <div class="subs">${subs.map((s) => `<button class="chip ${s === wsub ? 'on' : ''}" data-wsub="${esc(s)}">${esc(s)}</button>`).join('')}</div>
       <div class="grid">${wl.map((p) => card(p)).join('')}</div></section>` : ''}
-    ${mine.length ? `<section class="row"><a class="tile" href="#/k/mine"><strong>Damons Orders</strong><small>${mine.length} Produkte, selbst bestellt</small><span>Alle ansehen</span></a>
+    ${mine.length ? `<section class="row">${tile('mine', mine.length + ' Produkte, selbst bestellt')}
       <div class="scroll">${mine.slice(0, 14).map((p) => card(p)).join('')}</div></section>` : ''}
     ${today.length ? '' : `<section id="finds"><h2 class="sec">Neu reingekommen</h2><div class="scroll">${fresh.map((p) => card(p, true)).join('')}</div></section>`}
     ${rows.map(([c, l]) => `<section class="row">${tile(c, l.length + ' Produkte')}

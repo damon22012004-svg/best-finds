@@ -236,3 +236,4 @@ body.noscroll{overflow:hidden}
 .szbox details img{width:100%;margin-top:8px;border-radius:8px}
 .szbox .sznote{margin-top:6px}
 .szbox .btn{display:block;text-align:center;margin-top:6px}
+.cb[href="#/k/mine"],.tile[href="#/k/mine"]{background-position:center 12%}
