@@ -30,15 +30,15 @@ for (const c of creators) {
 <meta name="description" content="Die Finds von ${esc(c.name)} – direkt über Litbuy bestellen. Code ${esc(c.code)}.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;900&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../style.css?v=20261203d">
+<link rel="stylesheet" href="../style.css?v=202612031705">
 <script>
 window.SITE = ${JSON.stringify(site)};
 </script>
 </head>
 <body>
 <div id="app"><p style="padding:40px;color:#888">Lädt …</p></div>
-<script src="../app.js?v=20261203d"></script>
-<script src="../welcome.js?v=20261203d"></script>
+<script src="../app.js?v=202612031705"></script>
+<script src="../welcome.js?v=202612031705"></script>
 </body>
 </html>
 `;

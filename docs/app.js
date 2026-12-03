@@ -5,7 +5,7 @@
   document.documentElement.style.setProperty('--accent', S.accent);
   const CAT = { women: 'Women', outfits: 'Outfits', archive: 'Archive', shoes: 'Schuhe', jackets: 'Jacken', hoodies: 'Hoodies', tees: 'T-Shirts', pants: 'Hosen', shorts: 'Shorts', acc: 'Caps & Accessoires', other: 'Home & Lifestyle' };
   const ORDER = ['women', 'outfits', 'archive', 'shoes', 'jackets', 'hoodies', 'tees', 'pants', 'shorts', 'acc', 'other'];
-  const TILE_IMG = { outfits: 1, shoes: 1, jackets: 1, hoodies: 1, tees: 1, pants: 1, shorts: 1, acc: 1, other: 1 };
+  const TILE_IMG = { outfits: 1, archive: 1, shoes: 1, jackets: 1, hoodies: 1, tees: 1, pants: 1, shorts: 1, acc: 1, other: 1 };
   const PAGE = 48;
   const app = document.getElementById('app');
   let ALL = [], BYID = new Map(), OUTFITS = [], CREATORS = [], POPULAR = [], shown = PAGE, wsub = 'Alle', gsub = 'Alle';
