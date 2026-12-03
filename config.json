@@ -170,6 +170,329 @@
       "category": "archive",
       "maxAlbums": 400,
       "maxNewPerRun": 400
+    },
+    {
+      "name": "Made by KungFu",
+      "yupoo": "https://madebykungfu.x.yupoo.com",
+      "category": "auto",
+      "skipCategories": [
+        "shoes"
+      ],
+      "maxNewPerRun": 80
+    },
+    {
+      "name": "8 Billion",
+      "yupoo": "https://aa800000000000.x.yupoo.com",
+      "category": "auto",
+      "skipCategories": [
+        "shoes"
+      ],
+      "maxNewPerRun": 80
+    },
+    {
+      "name": "8 Billion 2",
+      "yupoo": "https://a8yi000.x.yupoo.com",
+      "category": "auto",
+      "skipCategories": [
+        "shoes"
+      ],
+      "maxNewPerRun": 80
+    },
+    {
+      "name": "Repsking",
+      "yupoo": "https://repsking.x.yupoo.com",
+      "category": "auto",
+      "skipCategories": [
+        "shoes"
+      ],
+      "maxNewPerRun": 80
+    },
+    {
+      "name": "Jieyi",
+      "yupoo": "https://jieyi168x.x.yupoo.com",
+      "category": "auto",
+      "defaultCategory": "jackets",
+      "skipCategories": [
+        "shoes"
+      ],
+      "maxNewPerRun": 80
+    },
+    {
+      "name": "CPReps",
+      "yupoo": "https://cprepscn.x.yupoo.com",
+      "category": "auto",
+      "skipCategories": [
+        "shoes"
+      ],
+      "maxNewPerRun": 80
+    },
+    {
+      "name": "Repkingdom",
+      "yupoo": "https://repkingdom.x.yupoo.com",
+      "category": "auto",
+      "defaultCategory": "jackets",
+      "skipCategories": [
+        "shoes"
+      ],
+      "maxNewPerRun": 80
+    },
+    {
+      "name": "MVT",
+      "yupoo": "https://mvt-shop01.x.yupoo.com",
+      "category": "auto",
+      "skipCategories": [
+        "shoes"
+      ],
+      "maxNewPerRun": 80
+    },
+    {
+      "name": "666Factory",
+      "yupoo": "https://666factory.x.yupoo.com",
+      "category": "auto",
+      "skipCategories": [
+        "shoes"
+      ],
+      "maxNewPerRun": 80
+    },
+    {
+      "name": "Repsbrothers",
+      "yupoo": "https://repsbrothers.x.yupoo.com",
+      "category": "auto",
+      "skipCategories": [
+        "shoes"
+      ],
+      "maxNewPerRun": 80
+    },
+    {
+      "name": "Linzhican",
+      "yupoo": "https://linzhican.x.yupoo.com",
+      "category": "auto",
+      "defaultCategory": "jackets",
+      "skipCategories": [
+        "shoes"
+      ],
+      "maxNewPerRun": 80
+    },
+    {
+      "name": "KDI220",
+      "yupoo": "https://kdi220.x.yupoo.com",
+      "category": "auto",
+      "skipCategories": [
+        "shoes"
+      ],
+      "maxNewPerRun": 80
+    },
+    {
+      "name": "MR Canvas",
+      "yupoo": "https://mrcanvas.x.yupoo.com",
+      "category": "auto",
+      "skipCategories": [
+        "shoes"
+      ],
+      "maxNewPerRun": 80
+    },
+    {
+      "name": "Zimostudio",
+      "yupoo": "https://zimostudio.x.yupoo.com",
+      "category": "auto",
+      "skipCategories": [
+        "shoes"
+      ],
+      "maxNewPerRun": 80
+    },
+    {
+      "name": "Kingcn",
+      "yupoo": "https://kingcn.x.yupoo.com",
+      "category": "auto",
+      "skipCategories": [
+        "shoes"
+      ],
+      "maxNewPerRun": 80
+    },
+    {
+      "name": "Dream Remake",
+      "yupoo": "https://west42.x.yupoo.com",
+      "category": "auto",
+      "skipCategories": [
+        "shoes"
+      ],
+      "maxNewPerRun": 80
+    },
+    {
+      "name": "TigerRep",
+      "yupoo": "https://tiger-official.x.yupoo.com",
+      "category": "auto",
+      "skipCategories": [
+        "shoes"
+      ],
+      "maxNewPerRun": 80
+    },
+    {
+      "name": "FireRep",
+      "yupoo": "https://firerep.x.yupoo.com",
+      "category": "auto",
+      "skipCategories": [
+        "shoes"
+      ],
+      "maxNewPerRun": 80
+    },
+    {
+      "name": "Hotdog",
+      "yupoo": "https://hotdog-official.x.yupoo.com",
+      "category": "auto",
+      "skipCategories": [
+        "shoes"
+      ],
+      "maxNewPerRun": 80
+    },
+    {
+      "name": "3MadMan",
+      "yupoo": "https://3madman.x.yupoo.com",
+      "category": "auto",
+      "skipCategories": [
+        "shoes"
+      ],
+      "maxNewPerRun": 80
+    },
+    {
+      "name": "PengReps",
+      "yupoo": "https://pengreps.x.yupoo.com",
+      "category": "auto",
+      "skipCategories": [
+        "shoes"
+      ],
+      "maxNewPerRun": 80
+    },
+    {
+      "name": "Pika",
+      "yupoo": "https://pikachushop.x.yupoo.com",
+      "category": "auto",
+      "skipCategories": [
+        "shoes"
+      ],
+      "maxNewPerRun": 80
+    },
+    {
+      "name": "AngelKing",
+      "yupoo": "https://angelking47.x.yupoo.com",
+      "category": "auto",
+      "skipCategories": [
+        "shoes"
+      ],
+      "maxNewPerRun": 80
+    },
+    {
+      "name": "Yishan",
+      "yupoo": "https://yishan-ess.x.yupoo.com",
+      "category": "auto",
+      "skipCategories": [
+        "shoes"
+      ],
+      "maxNewPerRun": 80
+    },
+    {
+      "name": "GOAT",
+      "yupoo": "https://goat-official.x.yupoo.com",
+      "category": "auto",
+      "skipCategories": [
+        "shoes"
+      ],
+      "maxNewPerRun": 80
+    },
+    {
+      "name": "GOAT 2",
+      "yupoo": "https://goat-official222.x.yupoo.com",
+      "category": "auto",
+      "skipCategories": [
+        "shoes"
+      ],
+      "maxNewPerRun": 80
+    },
+    {
+      "name": "Godfather Studio",
+      "yupoo": "https://godfather-studio.x.yupoo.com",
+      "category": "auto",
+      "skipCategories": [
+        "shoes"
+      ],
+      "maxNewPerRun": 80
+    },
+    {
+      "name": "Artiemaster",
+      "yupoo": "https://artiemaster.x.yupoo.com",
+      "category": "auto",
+      "defaultCategory": "tees",
+      "skipCategories": [
+        "shoes"
+      ],
+      "maxNewPerRun": 80
+    },
+    {
+      "name": "Union Kingdom",
+      "yupoo": "https://unionkingdom.x.yupoo.com",
+      "category": "auto",
+      "defaultCategory": "tees",
+      "skipCategories": [
+        "shoes"
+      ],
+      "maxNewPerRun": 80
+    },
+    {
+      "name": "Scarlett Luxury",
+      "yupoo": "https://scarlettluxury.x.yupoo.com",
+      "category": "auto",
+      "defaultCategory": "acc",
+      "skipCategories": [
+        "shoes"
+      ],
+      "maxNewPerRun": 80
+    },
+    {
+      "name": "Godmall",
+      "yupoo": "https://godmall.x.yupoo.com",
+      "category": "auto",
+      "defaultCategory": "acc",
+      "skipCategories": [
+        "shoes"
+      ],
+      "maxNewPerRun": 80
+    },
+    {
+      "name": "Hlin",
+      "yupoo": "https://hlinjewelry.x.yupoo.com",
+      "category": "auto",
+      "defaultCategory": "acc",
+      "skipCategories": [
+        "shoes"
+      ],
+      "maxNewPerRun": 80
+    },
+    {
+      "name": "3125 Tiger",
+      "yupoo": "https://3125tiger.x.yupoo.com",
+      "category": "auto",
+      "skipCategories": [
+        "shoes"
+      ],
+      "maxNewPerRun": 80
+    },
+    {
+      "name": "Mook",
+      "yupoo": "https://mook-official.x.yupoo.com",
+      "category": "auto",
+      "skipCategories": [
+        "shoes"
+      ],
+      "maxNewPerRun": 80
+    },
+    {
+      "name": "ChaosMade",
+      "yupoo": "https://chaosmade.x.yupoo.com",
+      "category": "auto",
+      "skipCategories": [
+        "shoes"
+      ],
+      "maxNewPerRun": 80
     }
   ],
   "sheets": [
