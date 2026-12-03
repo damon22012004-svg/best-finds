@@ -91,13 +91,21 @@
   }
   let szP = null, szChart = null;
   const szM = () => Object.assign({ h: '', w: '', g: 'm', fit: 'normal' }, store.get('bf-size', {}));
-  function sizeHtml() {
+  function sizeOut() {
     const p = szP, c = szChart, m = szM();
     const ok = m.h >= 120 && m.h <= 230 && m.w >= 30 && m.w <= 250;
     const r = ok ? recommend(p, c, m) : null;
     const seg = (k, opts) => `<div class="seg">${opts.map(([v, l]) => `<button type="button" class="${m[k] === v ? 'on' : ''}" data-szset="${k}" data-v="${v}">${l}</button>`).join('')}</div>`;
     const cols = c && c.sizes ? ['chest', 'waist', 'length', 'shoulder'].filter((k) => c[k]) : [];
     const LBL = { chest: 'Brust (Umfang)', waist: 'Bund (Umfang)', length: 'Länge', shoulder: 'Schulter' };
+    return `<div class="szres">${r ? `<small>${r.exact ? 'Laut Größentabelle des Verkäufers' : 'Unsere Empfehlung'}</small><b>${esc(r.size)}</b><p>${esc(r.why)}${r.over ? ' Auch die größte Größe ist knapp – lieber eine andere Variante wählen.' : ''}</p>`
+        : '<p class="muted">Gib deine Größe und dein Gewicht ein.</p>'}</div>
+      ${cols.length ? `<div class="sztab"><table><tr><th>Größe</th>${cols.map((k) => `<th>${LBL[k]}</th>`).join('')}</tr>${c.sizes.map((s, i) => `<tr class="${r && r.exact && r.idx === i ? 'on' : ''}"><td>${esc(s)}</td>${cols.map((k) => `<td>${Math.round(c[k][i])}</td>`).join('')}</tr>`).join('')}</table></div>` : ''}
+      ${c && c.img ? `<details ${cols.length ? '' : 'open'}><summary>Original-Größentabelle vom Verkäufer</summary><img src="${S.base}${esc(c.img)}" alt="Größentabelle" loading="lazy"></details>` : ''}`;
+  }
+  function sizeHtml() {
+    const p = szP, m = szM();
+    const seg = (k, opts) => `<div class="seg">${opts.map(([v, l]) => `<button type="button" class="${m[k] === v ? 'on' : ''}" data-szset="${k}" data-v="${v}">${l}</button>`).join('')}</div>`;
     return `<div class="szbox" role="dialog" aria-modal="true" aria-label="Größenrechner">
       <button class="szx" data-szclose aria-label="Schließen">×</button>
       <h3>Welche Größe passt dir?</h3><p class="muted">${esc(nice(p.name))}</p>
@@ -105,10 +113,7 @@
         <label>Gewicht <span><input type="number" inputmode="numeric" data-szin="w" value="${esc(m.w)}" placeholder="75"> kg</span></label></div>
       ${seg('g', [['m', 'Mann'], ['f', 'Frau']])}
       ${seg('fit', [['tight', 'Eng'], ['normal', 'Normal'], ['over', 'Oversized']])}
-      <div class="szres">${r ? `<small>${r.exact ? 'Laut Größentabelle des Verkäufers' : 'Unsere Empfehlung'}</small><b>${esc(r.size)}</b><p>${esc(r.why)}${r.over ? ' Auch die größte Größe ist knapp – lieber eine andere Variante wählen.' : ''}</p>`
-        : '<p class="muted">Gib deine Größe und dein Gewicht ein.</p>'}</div>
-      ${cols.length ? `<div class="sztab"><table><tr><th>Größe</th>${cols.map((k) => `<th>${LBL[k]}</th>`).join('')}</tr>${c.sizes.map((s, i) => `<tr class="${r && r.exact && r.idx === i ? 'on' : ''}"><td>${esc(s)}</td>${cols.map((k) => `<td>${Math.round(c[k][i])}</td>`).join('')}</tr>`).join('')}</table></div>` : ''}
-      ${c && c.img ? `<details ${cols.length ? '' : 'open'}><summary>Original-Größentabelle vom Verkäufer</summary><img src="${S.base}${esc(c.img)}" alt="Größentabelle" loading="lazy"></details>` : ''}
+      <div class="szout">${sizeOut()}</div>
       <p class="muted sznote">Maße sind Richtwerte (±2 cm). Im Zweifel lieber eine Nummer größer.</p>
       <a class="btn" href="${esc(link(p))}" target="_blank" rel="noopener" data-sztrack>Bei ${S.agent} ansehen →</a></div>`;
   }
@@ -116,7 +121,7 @@
   function openSize(id) {
     szP = BYID.get(id); if (!szP) return;
     szChart = null; szLayer.innerHTML = sizeHtml(); szLayer.hidden = false; document.body.classList.add('noscroll');
-    loadSizes().then((d) => { if (szP && szP.id === id) { szChart = d[id] || null; szLayer.innerHTML = sizeHtml(); } });
+    loadSizes().then((d) => { if (szP && szP.id === id) { szChart = d[id] || null; const o = szLayer.querySelector('.szout'); if (o) o.innerHTML = sizeOut(); } });
   }
   function closeSize() { szLayer.hidden = true; szLayer.innerHTML = ''; szP = null; document.body.classList.remove('noscroll'); }
   szLayer.addEventListener('click', (e) => {
@@ -125,9 +130,10 @@
     if (b) { const m = szM(); m[b.dataset.szset] = b.dataset.v; store.set('bf-size', m); szLayer.innerHTML = sizeHtml(); }
     if (e.target.closest('[data-sztrack]') && szP) track(szP.id);
   });
-  szLayer.addEventListener('change', (e) => {
+  szLayer.addEventListener('input', (e) => {
     const i = e.target.closest('[data-szin]'); if (!i) return;
-    const m = szM(); m[i.dataset.szin] = +i.value || ''; store.set('bf-size', m); szLayer.innerHTML = sizeHtml();
+    const m = szM(); m[i.dataset.szin] = +i.value || ''; store.set('bf-size', m);
+    const o = szLayer.querySelector('.szout'); if (o) o.innerHTML = sizeOut();
   });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !szLayer.hidden) closeSize(); });
 
