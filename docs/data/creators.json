@@ -84,5 +84,74 @@
   "bio": "Meine Finds über USFans.",
   "picks": [],
   "outfits": []
+ },
+ {
+  "slug": "lena",
+  "name": "Lena",
+  "tiktok": "https://www.tiktok.com/@l3333na",
+  "code": "O6CWGKAKZ",
+  "invite": "O6CWGKAKZ",
+  "img": "img/creators/lena.jpg",
+  "bio": "Lena's Finds for the girlies 💗",
+  "picks": [],
+  "outfits": []
+ },
+ {
+  "slug": "negin",
+  "name": "Negin",
+  "tiktok": "https://www.tiktok.com/@negin.nrs",
+  "code": "EKBO7XKX2",
+  "invite": "EKBO7XKX2",
+  "img": "img/creators/negin.jpg",
+  "bio": "Outfit- und Taschen-Inspo – meine Finds über Litbuy.",
+  "picks": [],
+  "outfits": []
+ },
+ {
+  "slug": "id",
+  "name": "ID",
+  "tiktok": "https://www.tiktok.com/@id..trr",
+  "code": "JZNQBQ7NZ",
+  "invite": "JZNQBQ7NZ",
+  "img": "img/creators/id.jpg",
+  "bio": "Lifestyle & Fashion – meine Finds über Litbuy.",
+  "picks": [],
+  "outfits": []
+ },
+ {
+  "slug": "thxreflare",
+  "name": "thxreflare",
+  "agent": "usfans",
+  "tiktok": "https://www.tiktok.com/@thxreflare",
+  "code": "DB40",
+  "usfans": "DB40",
+  "img": "img/creators/thxreflare.jpg",
+  "bio": "Die besten Finds – über USFans.",
+  "picks": [],
+  "outfits": []
+ },
+ {
+  "slug": "allo",
+  "name": "Allo",
+  "agent": "usfans",
+  "tiktok": "https://www.tiktok.com/@allo2fly",
+  "code": "DB40",
+  "usfans": "DB40",
+  "img": "img/creators/allo.jpg",
+  "bio": "Meine Finds über USFans.",
+  "picks": [],
+  "outfits": []
+ },
+ {
+  "slug": "anja",
+  "name": "Anja",
+  "agent": "usfans",
+  "tiktok": "https://www.tiktok.com/@anjaasay",
+  "code": "DB40",
+  "usfans": "DB40",
+  "img": "img/creators/anja.jpg",
+  "bio": "Meine Finds über USFans.",
+  "picks": [],
+  "outfits": []
  }
 ]
