@@ -72,7 +72,7 @@ export function parseAlbumDescription(html) {
   const m = html.match(/class="showalbumheader__gallerysubtitle[^"]*"[^>]*>([\s\S]*?)<\/div>/);
   if (!m) return { text: '', links: [] };
   const raw = m[1];
-  const links = [...raw.matchAll(/https?:\/\/(?:k\.youshop10\.com|weidian\.com|[\w.]*v\.weidian\.com|item\.taobao\.com|m\.tb\.cn)\/[^\s<"'%]+/g)].map((x) => decode(x[0]));
+  const links = [...raw.matchAll(/https?:\/\/(?:k\.youshop10\.com|weidian\.com|[\w.]*v\.weidian\.com|item\.taobao\.com|[a-z]\.tb\.cn)\/[^\s<"'%]+/g)].map((x) => decode(x[0]));
   return { text: stripTags(raw), links: [...new Set(links)] };
 }
 
