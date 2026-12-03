@@ -23,7 +23,7 @@ const OUT = path.join(SITE, 'data', 'sizes.json');
 const CACHE = path.join(ROOT, 'sizecache.json');
 const UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36';
 const MODEL = 'Xenova/clip-vit-base-patch32';
-const VERSION = 2;                         // hochzählen = alles nochmal neu suchen
+const VERSION = 3;                         // hochzählen = alles nochmal neu suchen
 const MAX_MIN = +(process.env.SC_MINUTES || 200);
 const args = process.argv.slice(2);
 const limit = +((args.find((a) => a.startsWith('--limit=')) || '').split('=')[1] || Infinity);
@@ -98,7 +98,7 @@ async function chartScore(buf) {
 // ---- Texterkennung: mehrere Varianten, das beste Ergebnis gewinnt ----
 async function ocr(buf) {
   const tmp = path.join(os.tmpdir(), 'sc-' + crypto.randomUUID() + '.png');
-  let best = null;
+  let best = null, ref = null;
   try {
     const meta = await sharp(buf).metadata();
     const w = Math.min(2400, Math.max(1400, meta.width || 0));
@@ -109,12 +109,14 @@ async function ocr(buf) {
         let out = '';
         try { out = (await run('tesseract', [tmp, '-', '--psm', psm, '-l', 'eng+chi_sim'], { timeout: 60000 })).stdout; } catch { continue; }
         const r = parseSizeChart(out);
+        if (r && r.ref && (!ref || r.ref.length > ref.length)) ref = r.ref;
         const score = r ? (r.sizes ? r.sizes.length * 2 : 0) + ['chest', 'waist', 'length', 'shoulder'].filter((k) => r[k]).length * 3 + (r.ref ? r.ref.length * 2 : 0) : 0;
         if (r && (!best || score > best.score)) best = { ...r, score };
       }
     }
   } finally { await fs.unlink(tmp).catch(() => {}); }
   if (best) delete best.score;
+  if (ref) best = Object.assign(best || {}, { ref });
   return best;
 }
 
