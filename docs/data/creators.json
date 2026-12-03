@@ -153,5 +153,28 @@
   "bio": "Meine Finds über USFans.",
   "picks": [],
   "outfits": []
+ },
+ {
+  "slug": "tchek",
+  "name": "tchekszzz",
+  "tiktok": "https://www.tiktok.com/@tchekszzz",
+  "code": "UTEAPXOD4",
+  "invite": "UTEAPXOD4",
+  "img": "img/creators/tchek.jpg",
+  "bio": "Finds by tchekszzz – direkt über Litbuy.",
+  "picks": [],
+  "outfits": []
+ },
+ {
+  "slug": "vany",
+  "name": "Vany",
+  "agent": "usfans",
+  "tiktok": "https://www.tiktok.com/@vany.hh",
+  "code": "SL40",
+  "usfans": "SL40",
+  "img": "img/creators/vany.jpg",
+  "bio": "Meine Finds über USFans.",
+  "picks": [],
+  "outfits": []
  }
 ]
