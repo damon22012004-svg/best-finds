@@ -163,6 +163,13 @@
       "skipCategories": [
         "shoes"
       ]
+    },
+    {
+      "name": "Dini",
+      "yupoo": "https://producedbydini-25.x.yupoo.com",
+      "category": "archive",
+      "maxAlbums": 400,
+      "maxNewPerRun": 400
     }
   ],
   "sheets": [

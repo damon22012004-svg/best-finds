@@ -282,6 +282,9 @@ export function guessCategory(text, fallback) {
   return fallback;
 }
 
+const SUB_LABEL = { shoes: 'Schuhe', jackets: 'Jacken', hoodies: 'Hoodies & Strick', tees: 'T-Shirts & Shirts', pants: 'Hosen', shorts: 'Shorts', acc: 'Accessoires', other: 'Sonstiges' };
+const archiveSub = (name) => SUB_LABEL[guessCategory(name, 'other')];
+
 function niceName(c, s) {
   const t = tidyName(c.name);
   if (/[a-zäöü]{3,}/i.test(t.replace(/\b(batch|size)\b/gi, ''))) return t;
@@ -294,7 +297,8 @@ function toProduct(cfg, s, key, c) {
     id: key, seller: s.name, category: c.cat || (s.category === 'auto' ? 'other' : guessCategory(c.name, s.category)),
     brand: c.brand, name: niceName(c, s),
     priceCny: c.cny || parsePriceCny(c.name), priceEur: (c.cny || parsePriceCny(c.name)) ? Math.round((c.cny || parsePriceCny(c.name)) * cfg.cnyToEur) : null,
-    img: c.img, album: c.album, firstSeen: c.firstSeen || '', ...links(cfg, ref.platform, ref.id)
+    img: c.img, album: c.album, firstSeen: c.firstSeen || '', ...links(cfg, ref.platform, ref.id),
+    ...(s.category === 'archive' ? { sub: archiveSub(c.name) } : {})
   };
 }
 
@@ -396,6 +400,39 @@ async function main() {
     }
   }
 
+
+  // ---- Archive-Finds (archive.txt: "# Verkäufer" als Überschrift, darunter eine Zeile pro Produkt, w=weidian, t=taobao, a=1688) ----
+  {
+    const lines = (await fs.readFile(path.join(ROOT, 'archive.txt'), 'utf8').catch(() => '')).split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+    const P = { w: 'weidian', t: 'taobao', a: '1688' };
+    let shop = 'Archive', n = 0;
+    if (lines.length) console.log(`\n== Archive: ${lines.filter((l) => !l.startsWith('#')).length} ==`);
+    for (const line of lines) {
+      if (line.startsWith('#')) { shop = line.slice(1).trim() || 'Archive'; continue; }
+      const platform = P[line[0]]; const id = line.slice(1);
+      if (!platform || !id) continue;
+      const key = `archive:${platform}:${id}`;
+      let c = cache[key];
+      if (!c) {
+        if (timeUp()) continue;
+        const info = await litbuyInfo(platform, id);
+        await sleep(400);
+        if (!info || !info.title) { cache[key] = { skip: true, reason: 'nicht bei Litbuy gefunden' }; continue; }
+        const file = `archive-${platform}-${id.replace(/[^\w-]/g, '').slice(-40)}.jpg`;
+        const img = info.img ? await saveImage(await get(info.img, { binary: true }), file, cfg.imageSize) : '';
+        const name = tidyName(info.title).slice(0, 120);
+        c = cache[key] = { name, cny: info.cny, usd: info.usd, ref: { platform, id }, img, firstSeen: new Date().toISOString().slice(0, 10) };
+        console.log(`  + [archive] ${name}`);
+        if (++n % 25 === 0) await fs.writeFile(CACHE, JSON.stringify(cache, null, 1));
+      }
+      if (c.skip) continue;
+      products.push({
+        id: key, seller: shop, category: 'archive', sub: archiveSub(c.name), brand: '', name: c.name,
+        priceCny: c.cny, priceEur: c.cny ? Math.round(c.cny * cfg.cnyToEur) : null,
+        img: c.img, firstSeen: c.firstSeen, ...links(cfg, platform, id)
+      });
+    }
+  }
 
   for (const s of cfg.sellers) {
     console.log(`\n== ${s.name} ==`);
