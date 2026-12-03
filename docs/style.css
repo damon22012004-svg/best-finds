@@ -237,3 +237,16 @@ body.noscroll{overflow:hidden}
 .szbox .sznote{margin-top:6px}
 .szbox .btn{display:block;text-align:center;margin-top:6px}
 .cb[href="#/k/mine"],.tile[href="#/k/mine"]{background-position:center 12%}
+
+/* Creator */
+.crow{gap:12px}
+.crc{flex:0 0 170px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:20px 12px;border-radius:18px;background:var(--card);border:1px solid var(--line);text-align:center}
+.crc:hover{border-color:var(--accent)}
+.crc .av{width:96px;height:96px;border-radius:999px;background:#1A1A1E center/cover no-repeat;border:3px solid var(--accent);display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:900;color:var(--accent)}
+.crc b{font-size:15px;margin-top:6px;word-break:break-all}
+.crc small{color:var(--muted);font-size:12px}
+.crc i{font-style:normal;font-size:13px;font-weight:700;padding:8px 14px;border-radius:999px;background:#222227;margin-top:6px}
+.crgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.crgrid .crc{flex:none}
+.creator .cav{width:88px;height:88px;border-radius:999px;object-fit:cover;border:3px solid var(--accent);margin-bottom:12px;display:block}
+@media (max-width:760px){.crc{flex-basis:140px;padding:16px 10px}.crc .av{width:76px;height:76px}}

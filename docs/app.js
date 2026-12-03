@@ -20,9 +20,11 @@
   function toggleMerk(id) { MERK = isMerk(id) ? MERK.filter((x) => x !== id) : [id, ...MERK]; store.set('bf-merk', MERK); }
 
   // Creator: von der Creator-Seite (SITE.creator) oder 30 Tage gespeichert -> seine Codes in allen Links
+  // gemerkter Creator gilt nur auf der Seite seines Agents (Litbuy-Creator nicht auf USFans und umgekehrt)
+  const agentOf = (c) => c.agent || 'litbuy';
   let CR = S.creator || null;
-  if (CR) store.set('bf-creator', Object.assign({}, CR, { t: Date.now() }));
-  else { const c = store.get('bf-creator', null); if (c && Date.now() - c.t < 30 * 864e5) CR = c; }
+  if (CR) store.set('bf-creator-' + S.linkKey, Object.assign({}, CR, { t: Date.now() }));
+  else { const c = store.get('bf-creator-' + S.linkKey, null); if (c && Date.now() - c.t < 30 * 864e5 && agentOf(c) === S.linkKey) CR = c; }
   const CODE = S.linkKey === 'usfans' ? ((CR && CR.usfans) || S.code) : ((CR && CR.code) || S.code);
   const SIGNUP = CR ? (S.linkKey === 'usfans' ? 'https://www.usfans.com/register?ref=' + (CR.usfans || S.code) : 'https://litbuy.com/register?inviteCode=' + (CR.invite || '')) : S.signup;
   const link = (p) => {
@@ -379,12 +381,29 @@
     if (!c) return '';
     const picks = (c.picks || []).map((id) => BYID.get(id)).filter(Boolean);
     const outs = OUTFITS.filter((o) => (c.outfits || []).includes(o.id));
-    return `<section class="creator"><div class="top"><div><div class="kicker">Finds von</div><h2>${esc(c.name)}</h2>
+    return `<section class="creator"><div class="top"><div>${c.img ? `<img class="cav" src="${S.base}${esc(c.img)}" alt="">` : ''}<div class="kicker">Finds von</div><h2>${esc(c.name)}</h2>
         ${c.bio ? `<p class="muted">${esc(c.bio)}</p>` : ''}</div>
         <div class="ccode"><small>Dein Code bei ${S.agent}</small><b>${esc(CODE)}</b><a class="btn" href="${esc(SIGNUP)}" target="_blank" rel="noopener">Mit Code registrieren →</a>
         ${c.tiktok ? `<a class="btn ghost" href="${esc(c.tiktok)}" target="_blank" rel="noopener">TikTok</a>` : ''}</div></div>
       ${picks.length ? `<h3 class="sub">${esc(c.name)}s Picks</h3><div class="grid">${picks.map((p) => card(p)).join('')}</div>` : ''}
       ${outs.length ? `<h3 class="sub">${esc(c.name)}s Outfits</h3><div class="ogrid">${outs.map(outfitCard).join('')}</div>` : ''}</section>`;
+  }
+
+  const myCreators = () => CREATORS.filter((c) => agentOf(c) === S.linkKey && c.slug);
+  const handle = (c) => (c.tiktok || '').replace(/.*@/, '@').replace(/\/.*$/, '') || c.name;
+  function creatorCard(c) {
+    return `<a class="crc" href="${S.base}${esc(c.slug)}/"><span class="av"${c.img ? ` style="background-image:url('${S.base}${esc(c.img)}')"` : ''}>${c.img ? '' : esc(c.name[0])}</span>
+      <b>${esc(handle(c))}</b><small>Code ${esc(S.linkKey === 'usfans' ? (c.usfans || c.code) : c.code)}</small><i>Profil ansehen</i></a>`;
+  }
+  function creatorsRow() {
+    const cs = myCreators(); if (!cs.length) return '';
+    return `<section><div class="sechead"><h2 class="sec">Unsere Creator</h2><a class="btn ghost" href="#/creator">Alle ansehen →</a></div>
+      <div class="scroll crow">${cs.map(creatorCard).join('')}</div></section>`;
+  }
+  function creatorsPage() {
+    return `<div class="listhead"><a class="btn ghost" href="#/">← Zurück</a><h1>Unsere Creator</h1>
+      <div class="muted">Auf jeder Creator-Seite bestellst du automatisch mit dem Code des Creators.</div></div>
+      <div class="crgrid" style="margin-top:20px">${myCreators().map(creatorCard).join('')}</div>`;
   }
 
   function home() {
@@ -399,6 +418,7 @@
     const rows = ORDER.filter((c) => c !== 'women' && c !== 'outfits').map((c) => [c, U(ALL.filter((p) => p.category === c))]).filter(([, l]) => l.length);
     return `${S.creator ? creatorBlock() : `${slider()}`}
     <section class="cbsec"><div class="sechead"><h2 class="sec">Kategorien</h2><a class="btn ghost" href="#/kat">Alle ansehen →</a></div>${catBanners(6)}</section>
+    ${S.creator ? '' : creatorsRow()}
     ${today.length ? `<section id="finds"><div class="sechead"><h2 class="sec">Neu heute</h2><a class="btn ghost" href="#/neu">Alle ${today.length} ansehen →</a></div>
       <div class="scroll">${today.slice(0, 14).map((p) => card(p, true)).join('')}</div></section>` : ''}
     ${pop.length ? `<section><h2 class="sec">Beliebt</h2><div class="scroll">${pop.map((p) => card(p)).join('')}</div></section>` : ''}
@@ -516,6 +536,8 @@
       const q = decodeURIComponent(r.slice(6)).toLowerCase().trim();
       const words = q.split(/\s+/).filter(Boolean);
       body = list('Suche: ' + q, ALL.filter((p) => words.every((w) => (p.name + ' ' + (p.sub || '') + ' ' + p.seller + ' ' + (p.brand || '') + ' ' + brandOf(p)).toLowerCase().includes(w))));
+    } else if (r === 'creator') {
+      body = creatorsPage();
     } else if (r === 'kat') {
       body = catsPage();
     } else if (r === 'bild') {

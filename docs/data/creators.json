@@ -37,6 +37,52 @@
    "moncler-winter",
    "prada-clean",
    "old-money"
-  ]
+  ],
+  "img": "img/tiles/mine.jpg"
+ },
+ {
+  "slug": "cleanup",
+  "name": "CleanUp",
+  "tiktok": "https://www.tiktok.com/@cleanup.berlin",
+  "code": "QCK2Q7FC5",
+  "invite": "QCK2Q7FC5",
+  "img": "img/creators/cleanup.jpg",
+  "bio": "Clean Time – meine Finds über Litbuy.",
+  "picks": [],
+  "outfits": []
+ },
+ {
+  "slug": "ck",
+  "name": "Mr.CK",
+  "tiktok": "https://www.tiktok.com/@notwith.ck",
+  "code": "PB5H14C4X",
+  "invite": "PB5H14C4X",
+  "img": "img/creators/ck.jpg",
+  "bio": "Off the radar – meine Finds über Litbuy.",
+  "picks": [],
+  "outfits": []
+ },
+ {
+  "slug": "marie",
+  "name": "Marie",
+  "tiktok": "https://www.tiktok.com/@marieee_reu",
+  "code": "9XW265AOQ",
+  "invite": "9XW265AOQ",
+  "img": "img/creators/marie.jpg",
+  "bio": "Meine Finds über Litbuy – mit 30% Coupon.",
+  "picks": [],
+  "outfits": []
+ },
+ {
+  "slug": "kiana",
+  "name": "Kiana",
+  "agent": "usfans",
+  "tiktok": "https://www.tiktok.com/@kiana.knz",
+  "code": "SL40",
+  "usfans": "SL40",
+  "img": "img/creators/kiana.jpg",
+  "bio": "Meine Finds über USFans.",
+  "picks": [],
+  "outfits": []
  }
 ]
