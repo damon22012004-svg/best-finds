@@ -162,9 +162,11 @@ async function main() {
         await sharp(best.buf).flatten({ background: '#ffffff' }).resize({ width: 720, withoutEnlargement: true }).jpeg({ quality: 72 }).toFile(path.join(SC_DIR, file));
         entry.img = 'img/sc/' + file;
       } catch { /* Bild kaputt */ }
-      const r = await ocr(best.buf).catch(() => null);
+      const r = await ocr(best.buf).catch((e) => { console.warn('  OCR-Fehler:', e.message); return null; });
+      if (n <= 40) console.log(`  ${p.id}: Tabelle (${best.s.toFixed(2)}) -> ${r ? JSON.stringify(r) : 'nicht lesbar'}`);
       if (r) { parsed++; Object.assign(entry, r); }
     }
+    else if (n <= 40) console.log(`  ${p.id}: keine Tabelle (bestes ${best ? best.s.toFixed(2) : '-'}, ${photos.length} Fotos)`);
     cache[p.id] = entry;
     if (n % 25 === 0) {
       console.log(`  ${n} geprüft · ${found} Tabellen gefunden · ${parsed} ausgelesen`);

@@ -5,6 +5,11 @@ on:
     workflows: ['Yupoo-Bilder']
     types: [completed]
   workflow_dispatch:                  # Button "Run workflow" zum manuellen Starten
+    inputs:
+      limit:
+        description: 'Nur so viele Produkte (leer = alle)'
+        required: false
+        default: ''
 
 permissions:
   contents: write
@@ -32,7 +37,7 @@ jobs:
           path: node_modules/@huggingface/transformers/.cache
           key: clip-vit-b32
       - name: Größentabellen suchen und auslesen
-        run: node sizecharts.mjs
+        run: node sizecharts.mjs ${{ github.event.inputs.limit && format('--limit={0}', github.event.inputs.limit) || '' }}
         env:
           SC_MINUTES: '200'
       - name: Änderungen speichern
