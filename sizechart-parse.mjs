@@ -25,7 +25,55 @@ const KEYS = [
   ['height', /height|身高/i]
 ];
 
-export function parseSizeChart(text) {
+// Größe/Gewicht-Empfehlungen des Verkäufers, z. B. „180cm/75kg 52size“ oder „175cm 65kg L“
+export function parseRefs(text) {
+  const out = [];
+  const re = /(1[4-9]\d|20\d)\s*cm\s*[\/,，、\s]\s*(\d{2,3})\s*kg[^\n\d]{0,12}?((?:XXS|XS|XXL|XL|[2-5]XL|S|M|L)\b|\d{2}(?=\s*(?:-\d{2})?\s*(?:size|码|号)))/gi;
+  for (const m of text.matchAll(re)) {
+    const size = /^\d/.test(m[3]) ? m[3] : normLabel(m[3]);
+    if (size) out.push([+m[1], +m[2], size]);
+  }
+  return out.length >= 2 ? out : null;
+}
+
+// Tabelle quer: Größen als Spaltenköpfe, Maße als Zeilen (Shoulder 45 46 47 …)
+function parseTransposed(lines) {
+  for (let i = 0; i < lines.length; i++) {
+    const tok = lines[i].split(' ');
+    const labs = tok.map(normLabel).filter(Boolean);
+    const nums = tok.map(fixNum).filter(isNum).map(Number);
+    let sizes = null;
+    if (labs.length >= 3) sizes = labs;
+    else if (nums.length >= 3 && nums.every((v, k) => !k || [1, 2].includes(v - nums[k - 1])) && nums[0] >= 24 && nums[0] <= 60) sizes = nums.map(String);
+    if (!sizes) continue;
+    const n = sizes.length, res = { sizes };
+    for (const l of lines.slice(i + 1, i + 25)) {
+      const vals = l.split(' ').map(fixNum).filter(isNum).map(Number);
+      if (vals.length < n) continue;
+      const v = vals.slice(-n);
+      const key = KEYS.find(([, r]) => r.test(l));
+      if (key && !res[key[0]]) res[key[0]] = v;
+    }
+    const half = /½|1\/2|半/.test(lines.slice(i, i + 25).join(' '));
+    if (res.chest) res.chest = res.chest.map((x) => (x < 85 || half ? Math.round(x * 2) : x));
+    if (res.waist) res.waist = res.waist.map((x) => (x < 56 ? Math.round(x * 2) : x));
+    if (res.chest || res.waist) return { sizes, chest: res.chest || null, waist: res.waist || null, length: res.length || null, shoulder: res.shoulder || null };
+  }
+  return null;
+}
+
+export function parseSizeChart(raw) {
+  const text = raw.replace(/\([^)\n]*\)/g, ' ').replace(/\d+(\.\d+)?\s*["”″]/g, ' ').replace(/[|\[\]]/g, ' ');
+  const refs = parseRefs(raw);
+  const lines0 = text.split(/\n/).map((l) => l.replace(/\s+/g, ' ').trim()).filter(Boolean);
+  const a = parseRows(text), b = parseTransposed(lines0);
+  const filled = (r) => (r ? r.sizes.length + ['chest', 'waist', 'length', 'shoulder'].filter((k) => r[k]).length * 3 : 0);
+  const best = filled(b) > filled(a) ? b : a;
+  if (!best && !refs) return null;
+  return Object.assign(best || {}, refs ? { ref: refs } : {});
+}
+
+function parseRows(text) {
   const lines = text.split(/\n/).map((l) => l.replace(/[（）]/g, (c) => (c === '（' ? '(' : ')')).replace(/\s+/g, ' ').trim()).filter(Boolean);
   // Datenzeilen: Größen-Label (oder unlesbares kurzes Wort) + mindestens 2 Zahlen
   const rows = [];

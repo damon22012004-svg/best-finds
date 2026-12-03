@@ -75,6 +75,16 @@
     const ease = (bottom ? EASE.bottom : jacket ? EASE.jacket : EASE.top)[m.fit];
     const key = bottom ? 'waist' : 'chest';
     const need = b[key] + ease;
+    if (chart && chart.ref) {
+      // Verkäufer gibt Körpergröße/Gewicht pro Größe an -> nächster Eintrag
+      const near = chart.ref.map((r) => [Math.abs(r[0] - m.h) / 5 + Math.abs(r[1] - m.w) / 4, r]).sort((a, b) => a[0] - b[0])[0][1];
+      let size = near[2];
+      const order = chart.sizes || [...new Set(chart.ref.map((r) => r[2]))];
+      const j = order.indexOf(size);
+      if (j >= 0 && m.fit !== 'normal') size = order[Math.max(0, Math.min(order.length - 1, j + (m.fit === 'over' ? 1 : -1)))];
+      return { size, exact: true, idx: chart.sizes ? chart.sizes.indexOf(size) : -1,
+        why: `Der Verkäufer empfiehlt ${near[2]} für ${near[0]} cm / ${near[1]} kg${size !== near[2] ? ` – für deinen ${m.fit === 'over' ? 'Oversized' : 'engen'} Look eine Nummer ${m.fit === 'over' ? 'größer' : 'kleiner'}` : ''}.` };
+    }
     if (chart && chart.sizes && chart[key]) {
       const vals = chart[key];
       let i = vals.findIndex((v) => v >= need);
@@ -101,6 +111,7 @@
     return `<div class="szres">${r ? `<small>${r.exact ? 'Laut Größentabelle des Verkäufers' : 'Unsere Empfehlung'}</small><b>${esc(r.size)}</b><p>${esc(r.why)}${r.over ? ' Auch die größte Größe ist knapp – lieber eine andere Variante wählen.' : ''}</p>`
         : '<p class="muted">Gib deine Größe und dein Gewicht ein.</p>'}</div>
       ${cols.length ? `<div class="sztab"><table><tr><th>Größe</th>${cols.map((k) => `<th>${LBL[k]}</th>`).join('')}</tr>${c.sizes.map((s, i) => `<tr class="${r && r.exact && r.idx === i ? 'on' : ''}"><td>${esc(s)}</td>${cols.map((k) => `<td>${Math.round(c[k][i])}</td>`).join('')}</tr>`).join('')}</table></div>` : ''}
+      ${c && c.ref ? `<div class="sztab"><table><tr><th>Körpergröße</th><th>Gewicht</th><th>Größe</th></tr>${c.ref.map((x) => `<tr class="${r && r.size === x[2] ? 'on' : ''}"><td>${x[0]} cm</td><td>${x[1]} kg</td><td>${esc(x[2])}</td></tr>`).join('')}</table></div>` : ''}
       ${c && c.img ? `<details ${cols.length ? '' : 'open'}><summary>Original-Größentabelle vom Verkäufer</summary><img src="${S.base}${esc(c.img)}" alt="Größentabelle" loading="lazy"></details>` : ''}`;
   }
   function sizeHtml() {
