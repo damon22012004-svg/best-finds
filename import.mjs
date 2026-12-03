@@ -93,6 +93,7 @@ export function tidyName(name) {
     .replace(/^\s*size\s+/i, '')
     .replace(/\b\d\/V\b/gi, ' ')
     .replace(/\s*\|\s*/g, ' · ')
+    .replace(/\(\s*\)+|\(\s*$/g, ' ').replace(/(^|\s)\)+/g, ' ').replace(/[_\s]+$/g, '')
     .replace(/(^|\s)[A-Z]{2,4}\d{1,4}(?=\s|$)/g, ' ')
     .replace(/^[\s·]+|[\s·]+$/g, '')
     .replace(/(\s*·\s*)+/g, ' · ')
