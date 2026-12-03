@@ -35,11 +35,37 @@
   };
 
   // Klick-Zählung: schickt Produkt + Creator an S.track (wenn eingerichtet)
+  // ---------- Statistik (Umami, ohne Cookies) ----------
+  // S.umami = Website-ID aus cloud.umami.is. Zählt Seitenaufrufe + Ereignisse (Produkt-Klick, Registrieren, Discord …).
+  if (S.umami) {
+    const sc = document.createElement('script');
+    sc.defer = true; sc.src = 'https://cloud.umami.is/script.js'; sc.dataset.websiteId = S.umami;
+    sc.dataset.autoTrack = 'false';   // Seitenaufrufe selbst melden, damit #/Kategorien als eigene Seiten zählen
+    sc.onload = () => pageview();
+    document.head.appendChild(sc);
+  }
+  const who = () => (CR ? CR.slug : 'damon');
+  function ev(name, data) { try { if (window.umami) window.umami.track(name, Object.assign({ creator: who(), agent: S.linkKey }, data || {})); } catch (e) {} }
+  function pageview() {
+    try { if (window.umami) window.umami.track((p) => Object.assign({}, p, { url: location.pathname + (location.hash.slice(1) || '/'), title: document.title })); } catch (e) {}
+  }
+  window.addEventListener('hashchange', () => setTimeout(pageview, 50));
   function track(id) {
+    const p = BYID.get(id);
+    ev('Produkt-Klick', p ? { produkt: nice(p.name).slice(0, 80), id, kategorie: CAT[p.category] || p.category, verkaeufer: p.seller } : { id });
     if (!S.track) return;
     const body = JSON.stringify({ id, c: CR ? CR.slug : '', a: S.linkKey });
     try { navigator.sendBeacon(S.track, body); } catch (e) {}
   }
+  // Registrieren-, Discord- und TikTok-Klicks überall auf der Seite (auch im Pop-up)
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('a[href]'); if (!a) return;
+    const h = a.href;
+    if (/litbuy\.com\/register|usfans\.com\/register|litbuy\.com\/\?inviteCode/.test(h)) ev('Registrieren', { wo: a.closest('.ag-back') ? 'Pop-up' : a.closest('.slider') ? 'Banner' : a.closest('.bar') ? 'Laufband' : 'Seite' });
+    else if (/discord\.gg/.test(h)) ev('Discord-Klick');
+    else if (/tiktok\.com/.test(h)) ev('TikTok-Klick');
+  }, true);
+  document.addEventListener('change', (e) => { if (e.target.matches && e.target.matches('[data-imgsearch]')) ev('Bildersuche'); }, true);
 
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   // Namen aufräumen: Preis-Präfixe wie "/€18", Reste wie "✅] ·", HTML-Codes
@@ -392,7 +418,7 @@
   const myCreators = () => CREATORS.filter((c) => agentOf(c) === S.linkKey && c.slug);
   const handle = (c) => (c.tiktok || '').replace(/.*@/, '@').replace(/\/.*$/, '') || c.name;
   function creatorCard(c) {
-    return `<a class="crc" href="${S.base}${esc(c.slug)}/"><span class="av"${c.img ? ` style="background-image:url('${S.base}${esc(c.img)}')"` : ''}>${c.img ? '' : esc(c.name[0])}</span>
+    return `<a class="crc" href="${S.pages || S.base}${esc(c.slug)}/"><span class="av"${c.img ? ` style="background-image:url('${S.base}${esc(c.img)}')"` : ''}>${c.img ? '' : esc(c.name[0])}</span>
       <b>${esc(handle(c))}</b><small>Code ${esc(S.linkKey === 'usfans' ? (c.usfans || c.code) : c.code)}</small><i>Profil ansehen</i></a>`;
   }
   function creatorsRow() {
