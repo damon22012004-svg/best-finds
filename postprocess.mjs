@@ -48,6 +48,20 @@ export async function postprocess(products) {
   let np = 0;
   for (const p of products) if (!p.priceUsd && !p.hide) { p.hide = true; np++; }
   console.log(`${np} Produkte ohne Preis ausgeblendet`);
+
+  // 4) Doppelte Produkte (gleicher Shop-Link bei verschiedenen Sellern): das zuerst vorhandene bleibt,
+  //    neuere Dubletten werden ausgeblendet. Eigene Bestellungen und Women-Sheet haben Vorrang.
+  const prio = (p) => (p.mine ? 0 : p.category === 'women' ? 1 : 2);
+  const order = products.map((p, i) => [p, i]).sort((a, b) => prio(a[0]) - prio(b[0]) || (a[0].firstSeen || '9').localeCompare(b[0].firstSeen || '9') || a[1] - b[1]);
+  //    Gleicher Link beim selben Seller (Colorways) bleibt drin.
+  const owner = new Map(); let dup = 0;
+  for (const [p] of order) {
+    if (p.hide || !p.litbuy) continue;
+    const k = p.litbuy.split('?')[0];
+    if (!owner.has(k)) owner.set(k, p.seller);
+    else if (owner.get(k) !== p.seller) { p.hide = true; dup++; }
+  }
+  console.log(`${dup} doppelte Produkte ausgeblendet`);
   return products;
 }
 
