@@ -47,7 +47,110 @@
   const cnyOf = (p) => p.priceCny || (p.priceUsd ? p.priceUsd / 0.177 : null);   // Litbuy rechnet ca. 0,177 $/¥
   const usd = (p) => { const c = cnyOf(p); return c ? c * CNY_USD : 0; };
   const price = (p) => { const c = cnyOf(p); return c ? '$' + (c * CNY_USD).toFixed(2) + ' <small class="shop">Shoppreis ¥' + Math.round(c) + '</small>' : (p.priceEur ? 'ca. ' + p.priceEur + ' €' : ''); };
-  const group = (p) => { const m = p.name.match(/Air Jordan \d+/i); return m ? m[0] : (p.brand || p.sub || p.seller); };
+  // ---------- Marken-Erkennung ----------
+  // Filter auf Kategorieseiten nach Marke statt nach Verkäufer. Erkennt auch verschleierte Namen (L🔥C🔥ST🔥, BLCG, BOTTEEGA VEN* …).
+  const BRANDS = [
+    ['Jordan', 'air jordan|jordan|aj ?[1-9]\\b'],
+    ['Off-White', 'off ?white|virgil abloh|be right'],
+    ['Golden Goose', 'golden ?goose|ggdb'],
+    ['Nike', 'nike|kobe|\\bja ?[1-9]\\b|lebron|kd ?1[0-9]|vapormax|[a-z]{2}[0-9]{4} ?-? ?[0-9]{3}\\b|air force|af1|air max|airmax|dunk|vomero|pegasus|mercurial|nocta|cortez|shox|\\btn\\b|zoom|tech fleece'],
+    ['Adidas', 'adidas|adizero|campus|samba|gazelle|superstar|forum|yeezy|eezy|spezial|taekwondo|sl ?72|handball'],
+    ['New Balance', 'new ?balance|\\bnb\\b'],
+    ['Asics', 'asics|gel|kayano|nyc'],
+    ['Salomon', 'salomon|xt ?(6|evo|4|whisper)|speedcross|acs pro'],
+    ['On', 'on running|cloudtilt|cloudmonster|cloudsurfer|cloudnova'],
+    ['Hoka', 'hoka|tor summit|ora primo|ora recovery|bondi|clifton|mafate'],
+    ['Balenciaga', 'balenciaga|blcg|triple s|\\b3xl\\b|10xl|defender'],
+    ['Alexander McQueen', 'mc ?queen|mcq'],
+    ['Maison Margiela', 'margiela|mm6|tabi'],
+    ['Bottega Veneta', 'bottega|botteega|\\bbv\\b|orbit'],
+    ['Louis Vuitton', 'louis ?vuitton|vuitton|\\blv\\b'],
+    ['Gucci', 'gucci|\\bgci\\b'],
+    ['Prada', 'prada|\\bpra\\b'],
+    ['Miu Miu', 'miu ?miu'],
+    ['Dior', 'dior|b ?2[2-9]|b ?30'],
+    ['Chanel', 'chanel'],
+    ['Hermès', 'herm[eè]s|\\bherm\\b|bouncing|chypre|oran\\b|izmir'],
+    ['Loewe', 'loewe'],
+    ['Fendi', 'fendi'],
+    ['Celine', 'celine'],
+    ['Burberry', 'burberry|bu ?rry'],
+    ['Valentino', 'valentino'],
+    ['Versace', 'versace'],
+    ['Givenchy', 'givenchy'],
+    ['Saint Laurent', 'saint laurent|\\bysl\\b'],
+    ['Moncler', 'moncler|montbeliard|galion|maya|\\bmc with nfc'],
+    ['Canada Goose', 'canada goose|langford|rossclair|macmillan|black badge|chilliwack|expedition parka'],
+    ['The North Face', 'north face|\\btnf\\b|nuptse'],
+    ['Stone Island', 'stone island'],
+    ['C.P. Company', 'cp company|c p company'],
+    ["Arc'teryx", 'arc ?teryx'],
+    ['Ralph Lauren', 'ralph|raphauen|rlphlrn|polo rl'],
+    ['Lacoste', 'lacoste|lcst'],
+    ['Loro Piana', 'loro ?piana'],
+    ['Zegna', 'zegna'],
+    ['Brunello Cucinelli', 'brunello|cucinelli'],
+    ['Kiton', 'kiton'],
+    ['Amiri', 'amiri'],
+    ['Rick Owens', 'rick ?owens|\\bro\\b|drkshdw'],
+    ['Supreme', 'supreme|\\bsup\\b'],
+    ['Bape', 'bape|bathing ape'],
+    ['Stüssy', 'st[uü]ssy|\\bstu\\b'],
+    ['Corteiz', 'corteiz|cortiez|crtz|c rt z'],
+    ['Sp5der', 'sp5der|spider worldwide'],
+    ['Hellstar', 'hellstar'],
+    ['Chrome Hearts', 'chrome hearts'],
+    ['Fear of God', 'essentials|fear of god|\\bfog\\b'],
+    ['Denim Tears', 'denim tears'],
+    ['ASSC', 'assc|anti social'],
+    ['Eric Emanuel', 'eric emanuel|\\bee\\b'],
+    ['Godspeed', 'godspeed'],
+    ['Ksubi', 'ksubi'],
+    ['Acne Studios', 'acne'],
+    ['Represent', 'represent'],
+    ['Trapstar', 'trapstar'],
+    ['Palm Angels', 'palm angels'],
+    ['Gallery Dept', 'gallery dept'],
+    ['Vetements', 'vetements'],
+    ['Raf Simons', 'raf simons'],
+    ['Dsquared2', 'dsquared|\\bdsq'],
+    ['Carhartt', 'carhartt'],
+    ['Dr. Martens', 'dr ?mart|martens'],
+    ['Birkenstock', 'birken'],
+    ['UGG', '\\bugg\\b|tasman|tazz'],
+    ['Crocs', 'crocs'],
+    ['Veja', 'veja'],
+    ['Timberland', 'timberland'],
+    ['Vans', '\\bvans\\b|skool'],
+    ['Converse', 'converse|chuck|all ?star|1970s'],
+    ['Puma', 'puma'],
+    ['Mizuno', 'mizuno'],
+    ['Norda', 'norda'],
+    ['Mobius', 'mobius'],
+    ['Fyredwrld', 'fyredwrld'],
+    ['Solva', 'solva'],
+    ['Cartier', 'cartier'],
+    ['Vivienne Westwood', 'vivienne ?west?wood|westood'],
+    ['Syna World', 'syna'],
+    ['Altra', 'altra'],
+    ['Mihara Yasuhiro', 'mihara'],
+    ['Onitsuka Tiger', 'onitsuka|mexico 66'],
+    ['Rolex', 'rolex'],
+  ].map(([n, r]) => [n, new RegExp('(^|[^a-z0-9])(' + r + ')', 'i')]);
+  const OTHER = 'Sonstige';
+  const BRAND_CACHE = new Map();
+  function brandOf(p) {
+    if (BRAND_CACHE.has(p)) return BRAND_CACHE.get(p);
+    // Emojis/Sterne entfernen, damit z. B. "L🔥C🔥ST🔥" → "LCST" wird
+    const t = String(p.name || '').replace(/&#x27;/g, "'").replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF*]/gu, '').replace(/[’']/g, '').toLowerCase();
+    let b = null;
+    for (const [n, re] of BRANDS) if (re.test(t)) { b = n; break; }
+    if (!b && p.brand) b = p.brand;
+    b = b || OTHER;
+    BRAND_CACHE.set(p, b);
+    return b;
+  }
+  const group = brandOf;
   // Gleiches Produkt (gleicher Link) nur einmal zeigen – z. B. wenn es in mehreren Sheet-Abschnitten steht
   const U = (arr) => { const seen = new Set(); return arr.filter((p) => { const k = p[S.linkKey]; if (seen.has(k)) return false; seen.add(k); return true; }); };
   const isNew = (p) => p.firstSeen && (Date.now() - new Date(p.firstSeen)) / 864e5 < 7;
@@ -315,7 +418,7 @@
 
   function list(title, items, groups, extra) {
     items = U(items);
-    const g = groups ? ['Alle', ...Object.entries(items.reduce((m, p) => ((m[groups(p)] = (m[groups(p)] || 0) + 1), m), {})).sort((a, b) => b[1] - a[1]).map(([k]) => k)] : [];
+    const g = groups ? ['Alle', ...Object.entries(items.reduce((m, p) => ((m[groups(p)] = (m[groups(p)] || 0) + 1), m), {})).sort((a, b) => (a[0] === OTHER) - (b[0] === OTHER) || b[1] - a[1]).map(([k]) => k)] : [];
     const filtered = groups && gsub !== 'Alle' ? items.filter((p) => groups(p) === gsub) : items;
     return `<div class="listhead"><a class="btn ghost" href="#/">← Zurück</a><h1>${esc(title)}</h1>
       <div class="muted">${filtered.length} Produkte</div>${extra || ''}</div>
@@ -412,7 +515,7 @@
     else if (r.startsWith('suche/')) {
       const q = decodeURIComponent(r.slice(6)).toLowerCase().trim();
       const words = q.split(/\s+/).filter(Boolean);
-      body = list('Suche: ' + q, ALL.filter((p) => words.every((w) => (p.name + ' ' + (p.sub || '') + ' ' + p.seller + ' ' + (p.brand || '')).toLowerCase().includes(w))));
+      body = list('Suche: ' + q, ALL.filter((p) => words.every((w) => (p.name + ' ' + (p.sub || '') + ' ' + p.seller + ' ' + (p.brand || '') + ' ' + brandOf(p)).toLowerCase().includes(w))));
     } else if (r === 'kat') {
       body = catsPage();
     } else if (r === 'bild') {
