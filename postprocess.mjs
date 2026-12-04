@@ -76,14 +76,6 @@ export async function postprocess(products) {
   return products;
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const file = path.join(SITE, 'data', 'products.json');
-  const data = JSON.parse(await fs.readFile(file, 'utf8'));
-  await postprocess(data.products);
-  await fs.writeFile(file, JSON.stringify(data, null, 1));
-  console.log('products.json aktualisiert');
-}
-
 // Modell-Schlüssel für Schuhe: Style-Code (z. B. DD1391-100) oder Marke/Modell-Wörter ohne Batch-/Versions-Zusätze.
 // Liefert '' wenn der Name zu allgemein ist (dann wird nichts zusammengelegt).
 const SHOE_MODELS = /\b(jordan|dunk|yeezy|air ?max|air ?force|af1|samba|gazelle|campus|spezial|speedcat|cloud\w*|9060|2002r|1906r|550|990\w*|993|574|b\d{2}|triple ?s|track|runner|cargo|ozweego|forum|superstar|handball|vomero|pegasus|kayano|gel[- ]?\w+|nyc|tabi|loafers?|timberland|ugg|tasman|ultra ?mini|birkenstock|boston|arizona|clogs?|crocs|asics|salomon|xt-?\d+|hoka|bondi|clifton|mb\.?\d+|rick ?owens|geobasket|ramones|balenciaga|prada|louis ?vuitton|lv ?trainer|dior|chanel|gucci|mcqueen|golden ?goose|loro ?piana|maison ?margiela|replicat)\b/i;
@@ -102,4 +94,12 @@ export function shoeKey(name) {
   const words = [...new Set(t)].sort();
   if (!words.some((w) => !SHOE_BRANDS.has(w))) return '';   // nur Marke, kein Modell -> nicht zusammenlegen
   return words.length >= 2 ? 'm:' + words.join(' ') : '';
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const file = path.join(SITE, 'data', 'products.json');
+  const data = JSON.parse(await fs.readFile(file, 'utf8'));
+  await postprocess(data.products);
+  await fs.writeFile(file, JSON.stringify(data, null, 1));
+  console.log('products.json aktualisiert');
 }
