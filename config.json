@@ -80,10 +80,7 @@
       "name": "Shark Breeder",
       "yupoo": "https://shark-breeder.x.yupoo.com",
       "category": "auto",
-      "defaultCategory": "jackets",
-      "skipCategories": [
-        "shoes"
-      ]
+      "defaultCategory": "jackets"
     },
     {
       "name": "KOG",
@@ -493,6 +490,20 @@
         "shoes"
       ],
       "maxNewPerRun": 80
+    },
+    {
+      "name": "Anontop",
+      "yupoo": "https://anontop.x.yupoo.com",
+      "category": "shoes",
+      "exclude": "\\b(a?j|air ?jordan) ?1(?![0-9])|倒[勾钩]",
+      "maxNewPerRun": 150
+    },
+    {
+      "name": "Koala",
+      "yupoo": "https://2335499519.x.yupoo.com",
+      "category": "shoes",
+      "exclude": "\\b(a?j|air ?jordan) ?1(?![0-9])|倒[勾钩]",
+      "maxNewPerRun": 150
     }
   ],
   "sheets": [
