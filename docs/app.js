@@ -419,7 +419,7 @@
   const handle = (c) => (c.tiktok || '').replace(/.*@/, '@').replace(/\/.*$/, '') || c.name;
   function creatorCard(c) {
     return `<a class="crc" href="${S.pages || S.base}${esc(c.slug)}/"><span class="av"${c.img ? ` style="background-image:url('${S.base}${esc(c.img)}')"` : ''}>${c.img ? '' : esc(c.name[0])}</span>
-      <b>${esc(handle(c))}</b><small>Code ${esc(S.linkKey === 'usfans' ? (c.usfans || c.code) : c.code)}</small><i>Profil ansehen</i></a>`;
+      <b>${esc(handle(c))}</b><i>Profil ansehen</i></a>`;
   }
   function creatorsRow() {
     const cs = myCreators(); if (!cs.length) return '';
@@ -428,7 +428,7 @@
   }
   function creatorsPage() {
     return `<div class="listhead"><a class="btn ghost" href="#/">← Zurück</a><h1>Creator, die hier jeden Tag shoppen</h1>
-      <div class="muted">Sie finden ihre Pieces genau hier – shop wie sie. Auf ihrer Seite bekommst du automatisch ihren Code.</div></div>
+      <div class="muted">Sie finden ihre Pieces genau hier – klick aufs Profil und shop wie sie.</div></div>
       <div class="crgrid" style="margin-top:20px">${myCreators().map(creatorCard).join('')}</div>`;
   }
 
