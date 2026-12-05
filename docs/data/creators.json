@@ -176,5 +176,41 @@
   "bio": "Meine Finds über USFans.",
   "picks": [],
   "outfits": []
+ },
+ {
+  "slug": "elvan",
+  "name": "Elvan",
+  "agent": "usfans",
+  "tiktok": "https://www.tiktok.com/@elvanezgii",
+  "code": "BABE40",
+  "usfans": "BABE40",
+  "img": "img/creators/elvan.jpg",
+  "bio": "Meine Finds über USFans.",
+  "picks": [],
+  "outfits": []
+ },
+ {
+  "slug": "lisa",
+  "name": "Leezah",
+  "agent": "usfans",
+  "tiktok": "https://www.tiktok.com/@lisa.vnq",
+  "code": "BABE40",
+  "usfans": "BABE40",
+  "img": "img/creators/lisa.jpg",
+  "bio": "Meine Finds über USFans.",
+  "picks": [],
+  "outfits": []
+ },
+ {
+  "slug": "esinay",
+  "name": "Esinay",
+  "agent": "usfans",
+  "tiktok": "https://www.tiktok.com/@es1nay",
+  "code": "BABE40",
+  "usfans": "BABE40",
+  "img": "img/creators/esinay.jpg",
+  "bio": "Meine Finds über USFans.",
+  "picks": [],
+  "outfits": []
  }
 ]
