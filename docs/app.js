@@ -423,12 +423,12 @@
   }
   function creatorsRow() {
     const cs = myCreators(); if (!cs.length) return '';
-    return `<section><div class="sechead"><h2 class="sec">Unsere Creator</h2><a class="btn ghost" href="#/creator">Alle ansehen →</a></div>
+    return `<section><div class="sechead"><h2 class="sec">Creator, die hier jeden Tag shoppen</h2><a class="btn ghost" href="#/creator">Alle ansehen →</a></div>
       <div class="scroll crow">${cs.map(creatorCard).join('')}</div></section>`;
   }
   function creatorsPage() {
-    return `<div class="listhead"><a class="btn ghost" href="#/">← Zurück</a><h1>Unsere Creator</h1>
-      <div class="muted">Auf jeder Creator-Seite bestellst du automatisch mit dem Code des Creators.</div></div>
+    return `<div class="listhead"><a class="btn ghost" href="#/">← Zurück</a><h1>Creator, die hier jeden Tag shoppen</h1>
+      <div class="muted">Sie finden ihre Pieces genau hier – shop wie sie. Auf ihrer Seite bekommst du automatisch ihren Code.</div></div>
       <div class="crgrid" style="margin-top:20px">${myCreators().map(creatorCard).join('')}</div>`;
   }
 
