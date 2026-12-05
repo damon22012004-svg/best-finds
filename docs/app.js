@@ -300,13 +300,16 @@
     const LB = S.linkKey !== 'usfans';
     const B = S.base + 'img/banner/';
     const dc = S.discord && S.discord !== '#' ? esc(S.discord) : '#';
-    const s1 = LB ? `<div class="sl s1"><div class="coin">%</div>
+    // gemerkte Creatorin: ihr Profilbild statt des %-Kreises
+    const crc = CR && CREATORS.find((x) => x.slug === CR.slug && x.img);
+    const coin = crc ? `<a class="coin cav2" href="${S.pages || S.base}${esc(crc.slug)}/" style="background-image:url('${S.base}${esc(crc.img)}')" aria-label="${esc(crc.name)}"></a>` : '<div class="coin">%</div>';
+    const s1 = LB ? `<div class="sl s1">${coin}
         <div class="tag">Neu bei ${S.agent}?</div>
         <h3><em>40% Off</em><br>Shipping</h3>
         <p>+ <b>$680</b> Coupon Codes für deinen Account</p>
         <div class="cp">Code <b>${esc(CODE)}</b></div>
         <a class="go" href="${esc(SIGNUP)}" target="_blank" rel="noopener">Jetzt sichern →</a></div>`
-      : `<div class="sl s1"><div class="coin">%</div>
+      : `<div class="sl s1">${coin}
         <div class="tag">Neu bei ${S.agent}?</div>
         <h3>Jetzt<br><em>Rabatt</em> sichern</h3>
         <p>Kostenlos registrieren und alle Finds direkt bestellen.</p>
