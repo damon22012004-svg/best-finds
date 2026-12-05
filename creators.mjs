@@ -31,6 +31,7 @@ function page({ title, desc, site, assets }) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noai, noimageai">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -105,6 +106,7 @@ if (hasUs) {
     desc: 'Schuhe, Jacken, Women-Finds und mehr – direkt über USFans bestellen. Code DB40.', assets: LB_HOST, site: usSite({})
   }));
   await fs.writeFile(path.join(USFANS_DIR, 'CNAME'), 'usfansbestfinds.com\n');
+  await fs.copyFile(path.join(DOCS, 'robots.txt'), path.join(USFANS_DIR, 'robots.txt'));
   await fs.writeFile(path.join(USFANS_DIR, '404.html'), redirect(US_HOST));
   await fs.writeFile(path.join(USFANS_DIR, 'README.md'), '# USFans Best Finds\n\nusfansbestfinds.com – wird automatisch aus dem Repo best-finds erzeugt (creators.mjs). Produkte, Bilder und Code kommen von litbuybestfinds.com.\n');
   console.log('USFans-Seite:', USFANS_DIR);
