@@ -38,7 +38,8 @@
    "prada-clean",
    "old-money"
   ],
-  "img": "img/tiles/mine.jpg"
+  "img": "img/tiles/mine.jpg",
+  "g": "m"
  },
  {
   "slug": "cleanup",
@@ -49,7 +50,8 @@
   "img": "img/creators/cleanup.jpg",
   "bio": "Clean Time – meine Finds über Litbuy.",
   "picks": [],
-  "outfits": []
+  "outfits": [],
+  "g": "m"
  },
  {
   "slug": "ck",
@@ -60,7 +62,8 @@
   "img": "img/creators/ck.jpg",
   "bio": "Off the radar – meine Finds über Litbuy.",
   "picks": [],
-  "outfits": []
+  "outfits": [],
+  "g": "m"
  },
  {
   "slug": "marie",
@@ -71,7 +74,8 @@
   "img": "img/creators/marie.jpg",
   "bio": "Meine Finds über Litbuy – mit 30% Coupon.",
   "picks": [],
-  "outfits": []
+  "outfits": [],
+  "g": "w"
  },
  {
   "slug": "kiana",
@@ -83,7 +87,8 @@
   "img": "img/creators/kiana.jpg",
   "bio": "Meine Finds über USFans.",
   "picks": [],
-  "outfits": []
+  "outfits": [],
+  "g": "w"
  },
  {
   "slug": "lena",
@@ -94,7 +99,8 @@
   "img": "img/creators/lena.jpg",
   "bio": "Lena's Finds for the girlies 💗",
   "picks": [],
-  "outfits": []
+  "outfits": [],
+  "g": "w"
  },
  {
   "slug": "negin",
@@ -105,7 +111,8 @@
   "img": "img/creators/negin.jpg",
   "bio": "Outfit- und Taschen-Inspo – meine Finds über Litbuy.",
   "picks": [],
-  "outfits": []
+  "outfits": [],
+  "g": "w"
  },
  {
   "slug": "id",
@@ -116,7 +123,8 @@
   "img": "img/creators/id.jpg",
   "bio": "Lifestyle & Fashion – meine Finds über Litbuy.",
   "picks": [],
-  "outfits": []
+  "outfits": [],
+  "g": "m"
  },
  {
   "slug": "thxreflare",
@@ -128,7 +136,8 @@
   "img": "img/creators/thxreflare.jpg",
   "bio": "Die besten Finds – über USFans.",
   "picks": [],
-  "outfits": []
+  "outfits": [],
+  "g": "m"
  },
  {
   "slug": "allo",
@@ -140,7 +149,8 @@
   "img": "img/creators/allo.jpg",
   "bio": "Meine Finds über USFans.",
   "picks": [],
-  "outfits": []
+  "outfits": [],
+  "g": "m"
  },
  {
   "slug": "anja",
@@ -152,7 +162,8 @@
   "img": "img/creators/anja.jpg",
   "bio": "Meine Finds über USFans.",
   "picks": [],
-  "outfits": []
+  "outfits": [],
+  "g": "w"
  },
  {
   "slug": "tchek",
@@ -163,7 +174,8 @@
   "img": "img/creators/tchek.jpg",
   "bio": "Finds by tchekszzz – direkt über Litbuy.",
   "picks": [],
-  "outfits": []
+  "outfits": [],
+  "g": "m"
  },
  {
   "slug": "vany",
@@ -175,7 +187,8 @@
   "img": "img/creators/vany.jpg",
   "bio": "Meine Finds über USFans.",
   "picks": [],
-  "outfits": []
+  "outfits": [],
+  "g": "w"
  },
  {
   "slug": "elvan",
@@ -187,7 +200,8 @@
   "img": "img/creators/elvan.jpg",
   "bio": "Meine Finds über USFans.",
   "picks": [],
-  "outfits": []
+  "outfits": [],
+  "g": "w"
  },
  {
   "slug": "lisa",
@@ -199,7 +213,8 @@
   "img": "img/creators/lisa.jpg",
   "bio": "Meine Finds über USFans.",
   "picks": [],
-  "outfits": []
+  "outfits": [],
+  "g": "w"
  },
  {
   "slug": "esinay",
@@ -211,6 +226,7 @@
   "img": "img/creators/esinay.jpg",
   "bio": "Meine Finds über USFans.",
   "picks": [],
-  "outfits": []
+  "outfits": [],
+  "g": "w"
  }
 ]

@@ -384,7 +384,9 @@
   }
   function catsPage() {
     const extra = [['#/neu', 'Neu heute', catImg('shoes')], ['#/beliebt', 'Deals & Beliebt', catImg('jackets')], ['#/merkliste', 'Merkliste', catImg('hoodies')]];
-    if (ALL.some((p) => p.mine)) extra.push(['#/k/mine', 'Damons Orders', catImg('mine')]);
+    const cf = crFinds();
+    if (cf) { if (cf.items.length) extra.push(['#/k/mine', cf.title, cf.c.img ? S.base + cf.c.img : catImg('mine')]); }
+    else if (ALL.some((p) => p.mine)) extra.push(['#/k/mine', 'Damons Orders', catImg('mine')]);
     return `<div class="listhead"><a class="btn ghost" href="#/">← Zurück</a><h1>Kategorien</h1></div>
       <div style="margin-top:20px">${catBanners()}</div>
       <h2 class="sec" style="margin-top:32px">Mehr entdecken</h2>
@@ -401,6 +403,31 @@
     };
     const t = [['home', 'Home', '#/', r === '' || r === '/'], ['kat', 'Kategorien', '#/kat', r === 'kat' || r.startsWith('k/')], ['deals', 'Deals', '#/beliebt', r === 'beliebt'], ['merk', 'Merkliste', '#/merkliste', r === 'merkliste']];
     return `<nav class="tabbar" aria-label="Navigation">${t.map(([k, n, h, on]) => `<a href="${h}" class="${on ? 'on' : ''}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">${ic[k]}</svg><b>${n}</b>${k === 'merk' ? '<i data-merkcount>' + (MERK.length || '') + '</i>' : ''}</a>`).join('')}</nav>`;
+  }
+
+  // ---------- Finds der Creator-Seite (statt "Damons Orders") ----------
+  // eigene Picks zuerst, dann eine feste Zufallsauswahl: Creatorinnen nur Women, Creator nur Herren-Kategorien
+  const MEN = ['jackets', 'hoodies', 'tees', 'pants', 'shorts', 'shoes', 'acc', 'archive'];
+  let CF;
+  const gen = (n) => (/[sxzß]$/i.test(n) ? n + '’' : n + 's');
+  function crFinds() {
+    if (CF !== undefined) return CF;
+    const c = S.creator && S.creator.slug !== 'damon' && CREATORS.find((x) => x.slug === S.creator.slug);
+    if (!c) return (CF = null);
+    let h = 7; for (const ch of c.slug) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+    const rnd = () => ((h = (h * 1664525 + 1013904223) >>> 0) / 4294967296);
+    const pool = U(ALL.filter((p) => (c.g === 'w' ? p.category === 'women' : MEN.includes(p.category)) && usd(p) > 0)).sort((a, b) => (a.id < b.id ? -1 : 1));
+    const key = c.g === 'w' ? (p) => p.sub || 'Sonstiges' : (p) => p.category;
+    const groups = {}; pool.forEach((p) => (groups[key(p)] = groups[key(p)] || []).push(p));
+    const lists = Object.keys(groups).sort().map((k) => { const l = groups[k]; for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } return l; });
+    const out = (c.picks || []).map((id) => BYID.get(id)).filter(Boolean);
+    const seen = new Set(out.map((p) => p.id));
+    for (let i = 0; out.length < 60 && lists.some((l) => i < l.length); i++) lists.forEach((l) => { const p = l[i]; if (p && out.length < 60 && !seen.has(p.id)) { seen.add(p.id); out.push(p); } });
+    return (CF = { c, title: gen(c.name) + ' Finds', items: out, group: c.g === 'w' ? key : (p) => CAT[p.category] || 'Sonstiges' });
+  }
+  function crTile(f) {
+    const bg = f.c.img ? ` style="--bg:url('${S.base}${esc(f.c.img)}')"` : '';
+    return `<a class="tile${bg ? ' pic' : ''}" href="#/k/mine"${bg}><strong>${esc(f.title)}</strong><small>${f.items.length} Produkte, ausgesucht von ${esc(f.c.name)}</small><span>Alle ansehen</span></a>`;
   }
 
   function newestDay() { return ALL.reduce((m, p) => (p.firstSeen > m ? p.firstSeen : m), ''); }
@@ -444,6 +471,7 @@
     const fresh = U([...ALL].sort((a, b) => (b.firstSeen || '').localeCompare(a.firstSeen || ''))).slice(0, 14);
     const pop = POPULAR.map((id) => BYID.get(id)).filter(Boolean).slice(0, 14);
     const mine = U(ALL.filter((p) => p.mine));
+    const cf = crFinds();
     const rows = ORDER.filter((c) => c !== 'women' && c !== 'outfits').map((c) => [c, U(ALL.filter((p) => p.category === c))]).filter(([, l]) => l.length);
     return `${S.creator ? creatorBlock() : `${slider()}`}
     <section class="cbsec"><div class="sechead"><h2 class="sec">Kategorien</h2><a class="btn ghost" href="#/kat">Alle ansehen →</a></div>${catBanners(6)}</section>
@@ -458,7 +486,8 @@
       <a class="btn" href="#/k/women">Alle ansehen →</a></div>
       <div class="subs">${subs.map((s) => `<button class="chip ${s === wsub ? 'on' : ''}" data-wsub="${esc(s)}">${esc(s)}</button>`).join('')}</div>
       <div class="grid">${wl.map((p) => card(p)).join('')}</div></section>` : ''}
-    ${mine.length ? `<section class="row">${tile('mine', mine.length + ' Produkte, selbst bestellt')}
+    ${cf ? (cf.items.length ? `<section class="row">${crTile(cf)}
+      <div class="scroll">${cf.items.slice(0, 14).map((p) => card(p)).join('')}</div></section>` : '') : mine.length ? `<section class="row">${tile('mine', mine.length + ' Produkte, selbst bestellt')}
       <div class="scroll">${mine.slice(0, 14).map((p) => card(p)).join('')}</div></section>` : ''}
     ${today.length ? '' : `<section id="finds"><h2 class="sec">Neu reingekommen</h2><div class="scroll">${fresh.map((p) => card(p, true)).join('')}</div></section>`}
     ${rows.map(([c, l]) => `<section class="row">${tile(c, l.length + ' Produkte')}
@@ -552,7 +581,7 @@
     else if (r.startsWith('o/')) body = outfitPage(decodeURIComponent(r.slice(2)));
     else if (r.startsWith('k/')) {
       const c = r.slice(2);
-      body = c === 'mine' ? list('Damons Orders', ALL.filter((p) => p.mine), (p) => CAT[p.category] || 'Sonstiges') : list(CAT[c] || c, ALL.filter((p) => p.category === c), c === 'women' || c === 'archive' ? (p) => p.sub || 'Sonstiges' : group);
+      body = c === 'mine' && crFinds() ? list(crFinds().title, crFinds().items, crFinds().group) : c === 'mine' ? list('Damons Orders', ALL.filter((p) => p.mine), (p) => CAT[p.category] || 'Sonstiges') : list(CAT[c] || c, ALL.filter((p) => p.category === c), c === 'women' || c === 'archive' ? (p) => p.sub || 'Sonstiges' : group);
     } else if (r === 'neu') {
       const day = newestDay();
       const d = day ? new Date(day + 'T12:00').toLocaleDateString('de-DE', { day: 'numeric', month: 'long' }) : '';
