@@ -2,9 +2,8 @@
 (function () {
   const S = window.SITE || {};
   const ROOT = S.base || './';
-  // Creator-Code: von der Creator-Seite oder gespeichert (30 Tage)
-  let CR = S.creator || null;
-  try { if (!CR) { const k = (S.linkKey || 'litbuy'); const c = JSON.parse(localStorage.getItem('bf-creator-' + k) || 'null'); if (c && Date.now() - c.t < 30 * 864e5 && (c.agent || 'litbuy') === k) CR = c; } } catch (e) {}
+  // Creator-Code nur auf der Creator-Seite; Hauptseite immer Damons Code
+  const CR = S.creator || null;
   const LB = (CR && CR.code) || 'DAMON', LBI = (CR && CR.invite) || '91IATYBA1', UF = (CR && CR.usfans) || 'DB40';
   const AGENTS = [
     { key: 'litbuy', name: 'Litbuy', color: '#FFD21F', ink: '#0B0B0C', code: LB, site: ROOT,

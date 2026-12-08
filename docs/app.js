@@ -19,12 +19,10 @@
   const isMerk = (id) => MERK.includes(id);
   function toggleMerk(id) { MERK = isMerk(id) ? MERK.filter((x) => x !== id) : [id, ...MERK]; store.set('bf-merk', MERK); }
 
-  // Creator: von der Creator-Seite (SITE.creator) oder 30 Tage gespeichert -> seine Codes in allen Links
-  // gemerkter Creator gilt nur auf der Seite seines Agents (Litbuy-Creator nicht auf USFans und umgekehrt)
+  // Creator: nur auf der Creator-Seite (SITE.creator) gelten seine Codes.
+  // Die Hauptseite zeigt IMMER Damons Code (DAMON / DB40) – kein gemerkter Creator mehr.
   const agentOf = (c) => c.agent || 'litbuy';
-  let CR = S.creator || null;
-  if (CR) store.set('bf-creator-' + S.linkKey, Object.assign({}, CR, { t: Date.now() }));
-  else { const c = store.get('bf-creator-' + S.linkKey, null); if (c && Date.now() - c.t < 30 * 864e5 && agentOf(c) === S.linkKey) CR = c; }
+  const CR = S.creator || null;
   const CODE = S.linkKey === 'usfans' ? ((CR && CR.usfans) || S.code) : ((CR && CR.code) || S.code);
   const SIGNUP = CR ? (S.linkKey === 'usfans' ? 'https://www.usfans.com/register?ref=' + (CR.usfans || S.code) : 'https://litbuy.com/register?inviteCode=' + (CR.invite || '')) : S.signup;
   const link = (p) => {
