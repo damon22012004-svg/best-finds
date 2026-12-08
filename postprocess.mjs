@@ -51,7 +51,7 @@ export async function postprocess(products) {
 
   // 4) Doppelte Produkte (gleicher Shop-Link bei verschiedenen Sellern): das zuerst vorhandene bleibt,
   //    neuere Dubletten werden ausgeblendet. Eigene Bestellungen und Women-Sheet haben Vorrang.
-  const prio = (p) => (p.mine ? 0 : p.category === 'women' ? 1 : 2);
+  const prio = (p) => (p.by ? 0 : p.mine ? 0 : p.category === 'women' ? 1 : 2);   // Creator-Finds zuerst
   const order = products.map((p, i) => [p, i]).sort((a, b) => prio(a[0]) - prio(b[0]) || (a[0].firstSeen || '9').localeCompare(b[0].firstSeen || '9') || a[1] - b[1]);
   //    Gleicher Link beim selben Seller (Colorways) bleibt drin.
   const owner = new Map(); let dup = 0;

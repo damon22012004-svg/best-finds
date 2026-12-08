@@ -418,9 +418,11 @@
     const key = c.g === 'w' ? (p) => p.sub || 'Sonstiges' : (p) => p.category;
     const groups = {}; pool.forEach((p) => (groups[key(p)] = groups[key(p)] || []).push(p));
     const lists = Object.keys(groups).sort().map((k) => { const l = groups[k]; for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } return l; });
-    const out = (c.picks || []).map((id) => BYID.get(id)).filter(Boolean);
+    const own = ALL.filter((p) => p.by === c.slug);   // eigene Finds (creator-finds/<slug>.txt) ganz vorne
+    const out = U([...own, ...(c.picks || []).map((id) => BYID.get(id)).filter(Boolean)]);
     const seen = new Set(out.map((p) => p.id));
-    for (let i = 0; out.length < 60 && lists.some((l) => i < l.length); i++) lists.forEach((l) => { const p = l[i]; if (p && out.length < 60 && !seen.has(p.id)) { seen.add(p.id); out.push(p); } });
+    const max = Math.max(60, out.length + 40);
+    for (let i = 0; out.length < max && lists.some((l) => i < l.length); i++) lists.forEach((l) => { const p = l[i]; if (p && out.length < max && !seen.has(p.id)) { seen.add(p.id); out.push(p); } });
     return (CF = { c, title: gen(c.name) + ' Finds', items: out, group: c.g === 'w' ? key : (p) => CAT[p.category] || 'Sonstiges' });
   }
   function crTile(f) {

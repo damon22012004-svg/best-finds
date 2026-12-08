@@ -148,7 +148,7 @@ export function productRef(url) {
   if (m) return { platform: { 1: 'taobao', 2: '1688', 3: 'weidian' }[m[1]] || 'weidian', id: m[2] };
   m = url.match(/shop_type=(\w+)&(?:amp;)?id=(\d+)/);
   if (m) return { platform: m[1] === 'ali_1688' ? '1688' : m[1], id: m[2] };
-  m = url.match(/litbuy\.com\/product\/(\w+)\/(\d+)/);
+  m = url.match(/litbuy\.com\/product\/(\w+)\/([\w-]+)/);
   if (m) return { platform: m[1], id: m[2] };
   m = url.match(/weidian\.com\/item\.html\?itemI[Dd]=(\d+)/);
   if (m) return { platform: 'weidian', id: m[1] };
@@ -283,6 +283,18 @@ export function guessCategory(text, fallback) {
   return fallback;
 }
 
+// Unterkategorie im Women-Bereich (gleiche Namen wie im Women-Sheet)
+function womenSub(name, cat) {
+  const t = (name || '').normalize('NFKC');
+  if (/\b(bags?|handbag|tote|purse|wallet|clutch)\b|包/i.test(t)) return 'Taschen';
+  if (/\b(dress|skirt)\b|裙/i.test(t)) return 'Kleider & Röcke';
+  if (/\b(perfume|parfum|fragrance)\b|香水/i.test(t)) return 'Parfum';
+  if (/\b(airpods|earbuds|headphones?|phone ?case|iphone)\b|耳机|手机壳/i.test(t)) return 'Elektronik';
+  if (/\b(sweater|knit|cardigan|pullover)\b|毛衣|针织/i.test(t)) return 'Sweater';
+  if (/\b(tank|cami|crop|bra|bodysuit|top)\b|背心|吊带/i.test(t)) return 'Tops';
+  return { shoes: 'Schuhe', jackets: 'Jacken', hoodies: 'Hoodies', tees: 'T-Shirts', pants: 'Hosen', shorts: 'Shorts', acc: 'Accessoires' }[cat] || 'Sonstiges';
+}
+
 const SUB_LABEL = { shoes: 'Schuhe', jackets: 'Jacken', hoodies: 'Hoodies & Strick', tees: 'T-Shirts & Shirts', pants: 'Hosen', shorts: 'Shorts', acc: 'Accessoires', other: 'Sonstiges' };
 const archiveSub = (name) => SUB_LABEL[guessCategory(name, 'other')];
 
@@ -401,6 +413,54 @@ async function main() {
     }
   }
 
+
+  // ---- Creator-Finds (creator-finds/<slug>.txt: ein Litbuy-Link pro Zeile, auch Kurzlinks litbuy.shop/lit/...) ----
+  //      Kommen als erstes auf die Creator-Seite (vor die Zufallsauswahl) und bei Creatorinnen als erstes in Women.
+  {
+    const dir = path.join(ROOT, 'creator-finds');
+    const files = (await fs.readdir(dir).catch(() => [])).filter((f) => f.endsWith('.txt'));
+    const creators = JSON.parse(await fs.readFile(path.join(SITE, 'data', 'creators.json'), 'utf8').catch(() => '[]'));
+    for (const f of files) {
+      const slug = f.slice(0, -4).toLowerCase();
+      const cr = creators.find((x) => x.slug === slug) || {};
+      const women = cr.g === 'w';
+      const links_ = (await fs.readFile(path.join(dir, f), 'utf8')).split(/\r?\n/).map((l) => l.trim()).filter((l) => /^https?:\/\//.test(l));
+      console.log(`\n== Finds von ${cr.name || slug}: ${links_.length} Links ==`);
+      const seen = new Set(); let n = 0;
+      for (const link of links_) {
+        const lk = 'link:' + link.replace(/^https?:\/\//, '').replace(/[?#].*$/, '');
+        let ref = cache[lk] && cache[lk].ref;
+        if (!ref) {
+          ref = await resolveRef(link);
+          await sleep(400);
+          if (!ref) { console.warn('  Link nicht aufgelöst:', link); continue; }
+          cache[lk] = { ref };
+        }
+        const key = `${slug}:${ref.platform}:${ref.id}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        let c = cache[key];
+        if (!c || (c.skip && c.retry !== new Date().toISOString().slice(0, 10))) {
+          const info = await litbuyInfo(ref.platform, ref.id);
+          await sleep(400);
+          if (!info || !info.title) { cache[key] = { skip: true, retry: new Date().toISOString().slice(0, 10), reason: 'nicht bei Litbuy gefunden' }; console.warn('  nicht bei Litbuy:', key); continue; }
+          const file = `${slug}-${ref.platform}-${String(ref.id).replace(/[^\w-]/g, '').slice(-40)}.jpg`;
+          const img = info.img ? await saveImage(await get(info.img, { binary: true }), file, cfg.imageSize) : '';
+          const name = tidyName(info.title).slice(0, 120);
+          const cat = guessCategory(name, 'other');
+          c = cache[key] = { name, cny: info.cny, usd: info.usd, ref, cat, sub: women ? womenSub(name, cat) : '', img, shop: info.shop, firstSeen: new Date().toISOString().slice(0, 10) };
+          console.log(`  + [${c.sub || c.cat}] ${name}`);
+          if (++n % 25 === 0) await fs.writeFile(CACHE, JSON.stringify(cache, null, 1));
+        }
+        if (c.skip) continue;
+        products.push({
+          id: key, seller: (cr.name || slug) + 's Finds', category: women ? 'women' : c.cat, sub: c.sub || '', brand: '', name: c.name, by: slug,
+          priceCny: c.cny, priceEur: c.cny ? Math.round(c.cny * cfg.cnyToEur) : null,
+          img: c.img, firstSeen: c.firstSeen, ...links(cfg, ref.platform, ref.id)
+        });
+      }
+    }
+  }
 
   // ---- Archive-Finds (archive.txt: "# Verkäufer" als Überschrift, darunter eine Zeile pro Produkt, w=weidian, t=taobao, a=1688) ----
   {
