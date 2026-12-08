@@ -535,7 +535,7 @@
   const IS = { state: '', preview: '', hits: [] };
   let model = null, emb = null;
   function imgView() {
-    const lit = `<a class="btn ghost" href="https://litbuy.com/?inviteCode=${esc((CR && CR.invite) || '91IATYBA1')}" target="_blank" rel="noopener">Bei Litbuy mit Foto suchen</a>`;
+    const lit = `<a class="btn ghost" href="https://litbuy.com/?inviteCode=${esc((CR && CR.invite) || 'DAMON')}" target="_blank" rel="noopener">Bei Litbuy mit Foto suchen</a>`;
     const top = `<div class="listhead"><a class="btn ghost" href="#/">← Zurück</a><h1>Bildersuche</h1></div>
       <div class="ishead">${IS.preview ? `<img src="${IS.preview}" alt="Dein Foto">` : ''}<div>
         <p class="muted">${IS.state === 'busy' ? 'Suche ähnliche Produkte …' : IS.state === 'load' ? 'Bilderkennung wird geladen (nur beim ersten Mal, ca. 12 MB) …' : IS.state === 'err' ? 'Das hat nicht geklappt. Versuch ein anderes Foto.' : IS.hits.length ? 'Die ähnlichsten Produkte zu deinem Foto:' : 'Lade ein Foto hoch – z. B. einen Screenshot aus TikTok.'}</p>

@@ -4,7 +4,7 @@
   const ROOT = S.base || './';
   // Creator-Code nur auf der Creator-Seite; Hauptseite immer Damons Code
   const CR = S.creator || null;
-  const LB = (CR && CR.code) || 'DAMON', LBI = (CR && CR.invite) || '91IATYBA1', UF = (CR && CR.usfans) || 'DB40';
+  const LB = (CR && CR.code) || 'DAMON', LBI = (CR && CR.invite) || 'DAMON', UF = (CR && CR.usfans) || 'DB40';
   const AGENTS = [
     { key: 'litbuy', name: 'Litbuy', color: '#FFD21F', ink: '#0B0B0C', code: LB, site: ROOT,
       signup: 'https://litbuy.com/register?inviteCode=' + LBI, tag: 'Empfohlen',

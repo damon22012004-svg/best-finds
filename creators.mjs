@@ -95,7 +95,7 @@ await fs.writeFile(path.join(DOCS, 'index.html'), page({
   title: 'Litbuy Best Finds – die besten Finds direkt über Litbuy',
   desc: 'Schuhe, Jacken, Women-Finds und mehr – direkt über Litbuy bestellen. Code DAMON für deinen Rabatt.', assets: '',
   site: { agent: 'Litbuy', accent: '#FFD21F', base: './', pages: './', code: 'DAMON', linkKey: 'litbuy',
-    signup: 'https://litbuy.com/register?inviteCode=91IATYBA1', discord: DISCORD, tiktok: 'https://www.tiktok.com/@damon.be', umami: cfg.umamiLitbuy || '' }
+    signup: 'https://litbuy.com/register?inviteCode=DAMON', discord: DISCORD, tiktok: 'https://www.tiktok.com/@damon.be', umami: cfg.umamiLitbuy || '' }
 }));
 // Alte USFans-Adresse -> neue Domain
 await write(path.join(DOCS, 'usfans'), redirect(US_HOST));

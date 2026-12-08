@@ -5,7 +5,7 @@
   // Creator-Code: von der Creator-Seite oder gespeichert (30 Tage)
   let CR = S.creator || null;
   try { if (!CR) { const c = JSON.parse(localStorage.getItem('bf-creator') || 'null'); if (c && Date.now() - c.t < 30 * 864e5) CR = c; } } catch (e) {}
-  const LB = (CR && CR.code) || 'DAMON', LBI = (CR && CR.invite) || '91IATYBA1', UF = (CR && CR.usfans) || 'DB40';
+  const LB = (CR && CR.code) || 'DAMON', LBI = (CR && CR.invite) || 'DAMON', UF = (CR && CR.usfans) || 'DB40';
   const AGENTS = [
     { key: 'litbuy', name: 'Litbuy', color: '#FFD21F', ink: '#0B0B0C', code: LB, site: ROOT,
       signup: 'https://litbuy.com/register?inviteCode=' + LBI, tag: 'Empfohlen',
