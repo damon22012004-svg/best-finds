@@ -220,6 +220,8 @@ async function resolveRef(link) {
     const loc = res.headers.get('location');
     if (loc) { const r = productRef(new URL(loc, url).href); if (r) return r; url = new URL(loc, url).href; continue; }
     const body = await res.text().catch(() => '');
+    const lb = body.match(/litbuy\.com\/product\/\w+\/[\w-]+/);   // Litbuy-Kurzlink mit Weiterleitung per Seite
+    if (lb) return productRef(lb[0]);
     const w = body.match(/weidian\.com\/item\.html\?itemI[Dd]=(\d+)/) || body.match(/itemI[Dd]=(\d{8,})/);
     if (w) return { platform: 'weidian', id: w[1] };
     const t = body.match(/item\.taobao\.com\/item\.htm\?[^"']*?id=(\d+)/) || body.match(/[?&]id=(\d{10,})/);
