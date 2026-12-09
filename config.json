@@ -178,6 +178,15 @@
       "maxNewPerRun": 80
     },
     {
+      "name": "1to1",
+      "yupoo": "https://1to1.x.yupoo.com",
+      "category": "auto",
+      "skipCategories": [
+        "shoes"
+      ],
+      "maxNewPerRun": 80
+    },
+    {
       "name": "8 Billion",
       "yupoo": "https://aa800000000000.x.yupoo.com",
       "category": "auto",
