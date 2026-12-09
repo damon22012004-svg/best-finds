@@ -243,6 +243,20 @@ async function litbuyInfo(platform, id) {
   } catch { litbuyInfo.last = ''; return null; }
 }
 
+// Ersatz, wenn Litbuy blockt: Bild, Name und Preis von GoodsQC (goodsqc.com/product/<plattform>/<id>)
+async function goodsqcInfo(platform, id) {
+  const html = await get(`https://www.goodsqc.com/product/${platform}/${encodeURIComponent(id)}`, { tries: 2 });
+  if (!html) return null;
+  const img = decode((html.match(/<meta[^>]+property="og:image"[^>]+content="([^"]+)"/) || html.match(/<meta[^>]+content="([^"]+)"[^>]+property="og:image"/) || [])[1] || '');
+  let title = stripTags((html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/) || [])[1] || '');
+  if (!title) title = decode((html.match(/<meta[^>]+property="og:title"[^>]+content="([^"]+)"/) || [])[1] || '').replace(/\s*QC Photos.*$/i, '').replace(/\s*\|\s*GoodsQC.*$/i, '');
+  const body = stripTags(html.replace(/<script[\s\S]*?<\/script>/g, ' ').replace(/<style[\s\S]*?<\/style>/g, ' '));
+  const pm = body.match(/(\d{1,6}(?:\.\d{1,2})?)\s*¥/) || body.match(/¥\s*(\d{1,6}(?:\.\d{1,2})?)/);
+  const cny = pm ? Math.round(+pm[1]) : null;
+  if (!title || !img) return null;
+  return { img, title, cny, usd: null, shop: '' };
+}
+
 async function weidianImage(itemId) {
   const html = await get('https://weidian.com/item.html?itemID=' + itemId);
   if (!html) return null;
@@ -442,10 +456,11 @@ async function main() {
         if (seen.has(key)) continue;
         seen.add(key);
         let c = cache[key];
-        if (!c || (c.skip && c.retry !== new Date().toISOString().slice(0, 10))) {
-          const info = await litbuyInfo(ref.platform, ref.id);
+        if (!c || (c.skip && (!c.gq || c.retry !== new Date().toISOString().slice(0, 10)))) {
+          let info = await litbuyInfo(ref.platform, ref.id);
           await sleep(400);
-          if (!info || !info.title) { cache[key] = { skip: true, retry: new Date().toISOString().slice(0, 10), reason: 'nicht bei Litbuy gefunden' }; console.warn('  nicht bei Litbuy:', key); continue; }
+          if (!info || !info.title) { info = await goodsqcInfo(ref.platform, ref.id); if (info) console.log('  (von GoodsQC)'); await sleep(400); }
+          if (!info || !info.title) { cache[key] = { skip: true, gq: true, retry: new Date().toISOString().slice(0, 10), reason: 'weder bei Litbuy noch bei GoodsQC gefunden' }; console.warn('  nicht gefunden:', key); continue; }
           const file = `${slug}-${ref.platform}-${String(ref.id).replace(/[^\w-]/g, '').slice(-40)}.jpg`;
           const img = info.img ? await saveImage(await get(info.img, { binary: true }), file, cfg.imageSize) : '';
           const name = tidyName(info.title).slice(0, 120);
@@ -623,7 +638,7 @@ async function main() {
   // ---- Preise in Dollar direkt von Litbuy (so wie Litbuy sie anzeigt) ----
   const priceEnd = deadline + (cfg.priceMinutes || 25) * 60000;   // passt noch ins GitHub-Zeitlimit
   const maxAge = (cfg.priceMaxAgeDays || 14) * 864e5;
-  const todo = products.filter((p) => cache[p.id] && (!cache[p.id].lb || !cache[p.id].usdDate || Date.now() - Date.parse(cache[p.id].usdDate) > maxAge))
+  const todo = products.filter((p) => !p.by && cache[p.id] && (!cache[p.id].lb || !cache[p.id].usdDate || Date.now() - Date.parse(cache[p.id].usdDate) > maxAge))
     .sort((a, b) => (cache[a.id].usdDate || '').localeCompare(cache[b.id].usdDate || ''));
   console.log(`\n== Litbuy-Preise: ${todo.length} offen ==`);
   let priced = 0;
