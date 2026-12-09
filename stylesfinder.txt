@@ -1,0 +1,454 @@
+# StylesFinder-Finds: '# Name' = Abschnitt (wird als Verkäufer angezeigt), darunter w<Weidian-ID>|Produktname
+# Old Money
+w7890387111|Bottega Veneta Cardigan
+w7878118075|Burberry Jacket
+w7896498449|Rolex Daytona Watches
+w7893502934|Loro Piana Overjacket
+w7900734204|Prada Nylon Zipper
+w7896566357|Tom Ford Sunglasses
+w7890389199|Burberry Overjacket
+w7893526386|Loro Piana Leather Pocket Jacket
+w7894577300|Gucci Overjacket
+w7896818339|Dom Perignon Bottles
+w7899546462|Patek Philippe Watches
+w7896465561|Burberry Belts
+w7896565091|Hermes Key Holder
+w7878171611|Loro Piana Polos
+w7899531588|Montblanc Clutch
+w7896637727|Bottega Veneta Briefcases
+w7897628791|Brunello Cucinelli Windbreaker
+w7896470825|Bottega Veneta Clutch Bags
+w7900678574|Loro Piana Denim
+w7897696015|Loro Piana Pants
+w7900668676|Loro Piana Furry Zips
+w7897767111|RRL Ralph Lauren Wallets
+w7897709969|Goyard Cardholders
+w7890321341|Loro Piana Shirts
+w7897674289|Brunello Cucinelli Caps
+w7897707969|Loro Piana Overjacket
+w7897690111|Burberry Coat
+w7897646661|Gucci Loafer
+w7897710053|Loro Piana Blazer
+w7900578930|Hermes Slides
+# Grish
+w7881106536|Jacob Cohen Jeans
+w7881143772|Ralph Lauren USA Trackjacket
+w7878094249|Clase Azul Bottle
+w7878034851|Saint Laurent Teddy Jacket
+w7881155810|Bottega Veneta Overjacket
+w7888849173|Burberry Puffer
+w7878165645|Canada Goose Cardigan
+w7900660828|Jacob Cohen Denims
+w7900705396|Blauer USA Cardigans
+w7891622017|Loro Piana Furry Zips
+w7896947362|YSL Polo Longsleeves
+w7881135798|Ralph Lauren Jogger
+w7881075240|Golden Goose Ballstars
+w7878037317|YSL Loafer
+w7881088456|Loro Piana Loafer
+w7881084734|Zegna Sneaker
+w7881031228|Parajumpers Cardigans
+w7878074447|Ralph Lauren Hoodie
+w7897694229|Jacob Cohen Denims
+w7881084906|Saint Laurent Hoodie
+w7894664182|Tom Ford Belts
+w7878094275|Momotaro Jeans
+w7878129851|Burberry Jacket
+w7899681806|Hermes Belts
+w7896537291|Rimowa Watchroll
+w7894708316|Ralph Lauren Hoodies
+w7881159684|Rimowa Backpack
+w7900646950|Ralph Lauren Yankees Hoodies
+w7896592949|Amex Larp Cards
+w7896455981|Chanel Duffle Bags
+w7881100500|Saint Laurent Hoodie
+w7881157692|YSL Dufflebag
+w7896596065|Rimowa Briefcase
+w7897624615|Goyard Cardholders
+w7897520907|Ralph Lauren RRL Caps
+w7894743824|Tom Ford Belts
+w7878001239|Ralph Lauren RRL Jeans
+w7900614944|Polo Culture Bag
+w7900748124|Ralph Lauren Yankees Polo
+w7881090774|Parajumpers Puffers/Vests
+w7897594973|Loro Piana Slides
+w7900652866|Burberry Furry Zips
+w7897618851|Loro Piana Slides
+w7900694706|Moncler Cardigans
+w7897859729|Jacob Cohen Denims
+w7897666531|Bottega Veneta Button Overjacket
+w7899570556|Bottega Veneta Clutch Bags
+w7899520798|Prada Clutch Bag
+w7897701287|Stone Island Softshell Jacket
+w7896818257|Tom Ford Glasses
+w7899844278|Tom Ford Sunglasses
+w7897457148|Maison Margiela Duffle Bags
+w7894765772|Momotaro Denim
+w7896812410|Ralph Lauren RRL Denim
+w7896832278|Ralph Lauren RRL Denim
+w7894302747|Moose Knuckles Puffer
+w7896898676|Bottega Veneta Polo Sweater
+w7897476042|Louis Vuitton Pearl Zipper
+w7894435959|Casablanca Trackjacket
+w7896858926|Gucci Fur Mules
+w7891650253|Ralph Lauren Polo Shirt
+w7891683637|Thom Browne Puffer
+w7894606696|Burberry Black Label Longsleeve
+w7881140188|YSL Polo
+w7896562151|Patek Philippe Aquanauts
+w7881108742|Ralph Lauren Polos
+w7899648900|Louis Vuitton Suitcases
+w7878088711|Ralph Lauren Polos
+w7881181900|Porsche Tee
+w7889136261|Gucci Polos
+w7878134105|Loro Piana Denim Shirt
+w7881160058|Ralph Lauren Hoodies
+w7878094433|Burberry T-Shirts
+w7877997525|Ralph Lauren Polos
+w7894673934|Thom Browne Polo
+w7881172080|RRL Ralph Lauren Tees
+w7881142438|Ralph Lauren RRL Tees
+w7878141913|Prada Polo
+w7897459958|Fendi Zipper
+w7881155990|Thom Browne Quarter Zip
+w7877903321|CP Company Cardigan
+w7878076621|Bottega Veneta
+w7878003405|Ralph Lauren Zipper
+w7878078785|Saint Laurent Hoodie
+w7881195644|Ralph Lauren Striped Longsleeves
+w7878100511|Burberry Black Label Zip
+w7878084731|Ralph Lauren Striped Halfzips
+w7878116355|Loro Piana Fullzip
+w7878071105|Loro Piana Furry Zips
+w7878054951|Celine Knit Hoodie
+w7878011415|Bottega Veneta Trackjacket
+w7878037055|Blauer USA Puffers
+w7878157685|Parajumpers Zipper
+w7881096628|Ralph Lauren Hoodie
+w7878118175|Ralph Lauren Polo Longsleeve
+w7897686207|Stone Island Cardigans
+w7897658415|Stone Island Halfzips
+w7900574788|Stone Island Cardigans
+w7891574379|Burberry Vests
+w7891562067|Thom Browne Puffer Vests
+w7881047320|Loro Piana
+w7891562555|Celine Halfzips
+w7893403242|Burberry Polo Longsleeves
+w7881193636|Louis Vuitton Knit
+w7878096215|Maison Margiela Zipper
+w7881108858|Loro Piana Sweater
+w7881118026|Moncler Cardigans
+w7881065542|Thom Browne Zipper
+w7891731759|Prada Wool Zipper
+w7897377390|Ami Paris Sweater
+w7891677963|Gucci Trackjacket
+w7894610286|Gucci Trackjacket
+w7894660054|Prada Sweater
+w7900892178|Burberry Longsleeves
+w7900752154|Moncler Sweater
+w7899504312|WHOOP Bracelets
+w7894233037|Prada Cardigan
+w7894749920|Moncler Cardigans
+w7894710226|Canada Goose Cardigans
+w7881120232|Ralph Lauren Steppjacke
+w7881133806|Hermes Cap
+w7893363458|Loro Piana Overjacket
+w7894752050|Stone Island Hoodie
+w7890450995|Loro Piana Jacket
+w7883275199|Burberry Zipper
+w7883613291|YSL Sweater
+w7885921806|Moncler Puffer
+w7888709501|Burberry Windbreaker
+w7882945127|Moncler Windbreaker
+w7885943922|Canada Goose Parkas
+w7882712349|Loro Piana Windbreaker
+w7878001205|Hermes Cardigan
+w7881092476|Ralph Lauren Jacket
+w7881067100|Moncler Jacket
+w7881074602|Bottega Veneta Mules
+w7878058739|Gucci Demna Overjacket
+w7878045183|Bottega Veneta Overjacket
+w7878120025|Lanvin DBB1
+w7877949251|Loro Piana Furry Zips
+w7878098133|Bottega Veneta Loafer
+w7881104600|Prada Zipper
+w7878043251|Canada Goose MacMillan
+w7878096165|Loro Piana Windbreaker
+w7878034955|Goyard Belts
+w7878074467|Hermes Ashtray
+w7878025567|Rolls Royce Ashtray
+w7881076978|Hermes Blanket & Pillow
+w7878064915|Christian Louboutin Shoes
+w7881128044|Loro Piana Polo Longsleeves
+w7878113889|Ralph Lauren Quarter Zips
+w7881175814|Brunello Cucinelli Sweater
+w7878104475|Burberry Cardigan
+w7878108441|Loro Piana Zipper
+w7881101002|Loro Piana Zipper
+w7881009516|Burberry Windbreaker
+w7881127144|Christian Louboutins
+w7877993517|Loro Piana Overshirt
+w7878111687|Brunello Cucinelli Slides
+w7881053298|Moncler Hooded Cardigans
+w7881105622|Saint Laurent Trackjacket Reversible
+w7881023508|Ralph Lauren Overjacket
+w7878092051|Prada Trackjacket
+w7881067308|Prada Overjacket
+w7878125707|Loro Piana Windbreaker
+w7881136018|Prada Overjacket
+w7881129056|Rimowa Suitcase
+w7881122226|Prada Duffle Bag
+w7878070693|Bottega Veneta Clutch Bags
+w7881129682|Bottega Veneta Duffle Bags
+w7878179735|Rolex Whocares Watch
+w7881118360|Tom Ford Cardholder
+w7881078854|Loro Piana Belt
+w7878003007|Philippe Model Sneaker
+w7877990543|Burberry Slides
+w7878003021|Hermes Bouncing
+w7877929221|Golden Goose Ballstar Hightops
+w7878054739|Hermes Bouncing
+w7881157916|Burberry Sweater
+w7881096990|YSL Sweater
+w7881114540|Thom Browne Knit Sweater
+w7878007473|Stone Island Cardigans
+w7891581715|YSL Longsleeve
+w7894711840|Dior Sweater
+w7891560343|Dior Sweater
+w7891608043|Prada Trackjackets
+w7897547668|Burberry Sweater
+w7894723910|Celine Trackjacket
+w7891683827|Celine Trackjacket
+w7894714106|Moncler Cardigan
+w7890458913|Loro Piana Cardigans
+w7893526426|Loro Piana Polo Longsleeves
+w7888864541|Malibu Saint Laurent Sweater
+w7878114393|Loro Piana Flannel
+w7878003435|Zegna Halfzips
+w7878137947|Moncler Vest
+w7878082297|Brunello Cucinelli Sweater
+w7878071091|Thom Browne Sweater
+w7878098623|Ralph Lauren Henleys
+w7878003025|Parajumpers Vests
+w7881143654|Loro Piana Cardigan
+w7881025332|YSL Overshirt
+w7878078683|YSL Longsleeve
+w7897638613|Loro Piana Zipper
+w7900752092|Moncler Longsleeves
+w7900728458|Prada Zipper
+w7891646145|Moncler Cardigans
+w7894400011|Moncler Longsleeves
+w7891566067|Maison Margiela Zipper
+w7893508294|Brunello Cucinelli Denim
+w7886742132|Gucci Demna Denim
+w7878041469|Jacob Cohen Jeans
+w7878117951|Ralph Lauren RRL Jeans
+w7881088552|Brunello Cucinelli Jeans
+w7880969046|Ralph Lauren Jeans
+w7893835989|Momotaro Denims
+w7897680091|Brunello Cucinelli Pants
+w7900742122|Loro Piana Sweatpants
+w7900824478|Burberry Denim
+w7881156242|Loro Piana Chino
+w7897694043|Prada Pants
+w7900734132|Loro Piana Pants
+w7900769776|Tom Ford Denims
+w7897580865|Burberry Denims
+w7900600996|Brunello Cucinelli Denims
+w7897670299|Burberry Pants
+w7897684175|Burberry Pants
+w7897628607|Burberry Pants
+w7900686702|Tom Ford Denims
+w7894733638|Gucci Jeans
+w7881057536|YSL Jeans
+w7881013566|Prada Jeans
+w7894620142|Canada Goose Puffer
+w7891731797|Polo Ralph Lauren Overjacket
+w7881122080|Moncler Down Jackets
+w7890373161|Loro Piana Textured Jacket
+w7891584481|Ralph Lauren Down Jacket
+w7893397280|Loro Piana Windbreaker
+w7891691753|Ralph Lauren Puffer
+w7894755824|Moncler Puffer
+w7894280825|Burberry Windbreakers
+w7900640766|Kiton Overjacket
+w7881100316|Ralph Lauren Overjacket
+w7890397133|Loro Piana Jackets
+w7888741199|Moncler Windbreaker
+w7878043153|Burberry Windbreaker
+w7881100258|Canada Goose Puffer
+w7878039247|CP Company Puffers
+w7897638573|CP Company Windbreaker
+w7897644575|Loro Piana Overjacket
+w7897598769|Brunello Cucinelli Jacket
+w7897690185|Stone Island Windbreaker
+w7897686305|Prada Overjacket
+w7900734842|Stone Island Heat Reactive Windbreaker
+w7891612007|Dior Overjacket
+w7894628076|Tom Ford Overjacket
+w7891513417|Bottega Veneta Puffer
+w7881100478|Saint Laurent Tees
+w7878003509|Ralph Lauren Polos
+w7881026802|YSL Tee
+w7878102345|Ralph Lauren Polo
+w7877974955|YSL Polo
+w7878106331|Loro Piana T-Shirts
+w7877997521|Ralph Lauren RRL Shirt
+w7897704205|Loro Piana Polo
+w7894606394|Dior Polo
+w7891614067|Dior Polo
+w7890420999|Loro Piana Tee
+w7877949005|Ralph Lauren Striped Polos
+w7881100542|Burberry Polos
+w7890450963|Loro Piana Shirts
+w7881175846|Loro Piana Shirt
+w7878108309|Loro Piana Tees
+w7881118688|RRL Ralph Lauren Tee
+w7878153905|Ralph Lauren Polo
+w7881063236|Loro Piana Tee
+w7878069203|Ralph Lauren Shirts
+w7878074691|Burberry Shirts
+w7881041522|Ralph Lauren Shirts
+w7897610833|Casablanca Polo Shirt
+w7893449096|Ralph Lauren Shirts
+w7893480278|Loro Piana Tee
+w7890395075|Loro Piana Polo Shirt
+w7882841333|Casablanca Polos
+w7883005847|Gucci Polo
+w7881155916|Loro Piana Shirt
+w7878145635|Golden Goose Ballstars
+w7881065506|Lanvin Slides
+w7881065216|Golden Goose Super Stars
+w7881096002|Maison Margiela GATs
+w7881085254|Burberry Slides
+w7878071575|Saint Laurent Sneaker
+w7880985520|Zegna Sneaker
+w7878066565|Maison Margiela GATs
+w7878066567|Golden Goose Sneaker
+w7888818779|Maison Margiela Oreo GATs
+w7894686304|Gucci Screener Low-Top Sneaker
+w7891608257|Maison Margiela Taped GATs
+w7893390450|Bottega Veneta Loafer
+w7878146151|Loro Piana Weekend Walk
+w7878109823|Maison Margiela GATs Hightops
+w7878058477|Thom Browne Asics
+w7878107979|Loro Piana Mules
+w7881175682|Louboutin Flip Flops
+w7878003315|Prada Cups Top Version
+w7900603158|Louis Vuitton Trainer
+w7877998293|Hermes Mules
+w7881146050|Chanel Sneaker
+w7881082524|Louboutin Red Bottom Loafer
+w7881088516|Hermes Slides
+w7881045034|Christian Louboutin Patent Leather Shoes
+w7881067114|Valentino Sneaker
+w7881148030|Loro Piana Weekend Walk
+w7878003259|Chanel Tennis Racket
+w7899654914|Lego Porsche
+w7896545295|Chanel Pillow Set
+w7896613729|Martin Margiela Magazines
+w7896616803|Maison Margiela Candle Holder
+w7899617072|Goyard Watchboxes
+w7896543229|Porsche 911
+w7899627034|Tom Ford Books
+w7878133677|Maison Margiela Carpet
+w7878001217|LV Boxing Gloves
+w7899693702|Louis Vuitton Pillows
+w7881129838|Koenigsegg Model Cars
+w7881026386|AP Wall Clock
+w7881171694|LV Watchbox
+w7881155722|Rolex Wall Clock
+w7899646036|American Number Plates
+w7896553237|Louis Vuitton Football
+w7896631833|Louis Vuitton Table Tennis Set
+w7899603232|LV Golf Balls
+w7896534411|Dollar Carpet
+w7896472327|Cartier Watch Decoration
+w7899693710|Louis Vuitton Desk Lamp
+w7899561528|Louis Vuitton Jewelry Box
+w7899513586|Burberry Umbrella
+w7881011576|Rolex Wall Clock
+w7881045536|Goyard Watchbox
+w7883498743|Saint Laurent Backpacks
+w7899867032|Goyard Clutches
+w7899633008|Goyard Backpacks
+w7896858918|Chanel Duffle Bags
+w7883733731|Saint Laurent Snake Leather Backpacks
+w7899594370|Prada Clutch Bags
+w7896544363|Prada Duffle Bags
+w7899608352|Prada Briefcases
+w7899544622|Prada Clutch Bag
+w7891713741|Louis Vuitton Duffle Bags
+w7877920929|Rimowa Suitcases 2.0
+w7881074788|Goyard Backpack
+w7881049190|Rimowa Suitcase
+w7881130156|Bottega Veneta Duffle Bag
+w7896611975|Louis Vuitton Clutch Bags
+w7899624204|Gucci
+w7896506625|Louis Vuitton Clutch Bag
+w7897528837|Bottega Veneta Backpacks
+w7899582434|Rimowa Briefcases
+w7896511435|Goyard Duffle Bags
+w7881059042|Bottega Veneta Bag
+w7886629578|Saint Laurent Backpack
+w7883095229|Saint Laurent Backpacks
+w7896733228|Hermes Men Birkin Bag
+w7893645421|Hermes HAC Multipocket Birkin
+w7896460899|Prada Briefcases
+w7899654064|Louis Vuitton Clutch Bag
+w7877921167|Loro Piana Cap
+w7878046361|Rolex WHOOP
+w7881139912|Porsche Caps
+w7878086261|Tom Ford Glasses
+w7881120236|Ralph Lauren Caps
+w7878084119|Howard Belts
+w7881149932|Bottega Veneta Wallet
+w7896511419|YSL Cardholder
+w7896489539|Rolex GMT Masters
+w7897614693|Ralph Lauren Belts
+w7897786483|Ralph Lauren RRL Wallets
+w7878057939|Patek Philippe Watch
+w7896608843|CP Company Beanies
+w7896530487|YSL Belts
+w7900603120|Burberry Scarves
+w7878139733|Larp Keys
+w7881122312|YSL Belt
+w7878119895|Jacob & Co Casino Watch
+w7878069759|Tom Ford Belt
+w7881124042|Bottega Veneta Belt
+w7881097558|Bottega Veneta Gloves
+w7881155734|Moncler Beanie
+w7878054705|Bottega Veneta Cardholder
+w7881116390|Goyard Umbrella
+w7899534622|JMM Sunglasses
+w7896576085|JMM Sunglasses
+w7894666366|Ralph Lauren Tracksuits
+w7900678614|Loro Piana Denim Set
+w7881155718|Thom Browne Set
+w7891691875|Burberry Socks
+w7891671999|Burberry Socks
+w7891441419|Thom Browne Socks
+w7894658198|Prada Socks
+w7891584275|Gucci Socks
+w7881084646|Polo RL Boxershorts
+w7896549253|Gucci Boxershorts
+w7878082463|Ralph Lauren Socks
+w7894628250|Lanvin Socks
+w7881140192|Ralph Lauren Henleys
+w7878090575|Thom Browne Sweater
+w7878094497|Thom Browne Zipper
+w7893492962|Loro Piana Polo Longsleeves
+w7878141603|Jacquemus Knit Sweater
+w7881110560|Prada Trackjackets
+w7878092251|Stone Island Sweater
+w7877975067|CP Company Sweater
+w7878084747|Moncler Polo Longsleeves
+w7881189720|CP Company Zipper
+w7881018838|Thom Browne Polo Sweater
+w7881126466|Thom Browne Sweater
+w7891638045|Gucci Trackjacket
+w7891558431|Celine Trackjacket
+w7894634114|Celine Trackjacket
+w7891695733|Celine Trackjacket
+w7891570209|Celine Pearl Trackjacket
+w7891606091|Celine Sweater

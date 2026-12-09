@@ -479,6 +479,41 @@ async function main() {
     }
   }
 
+  // ---- StylesFinder-Finds (stylesfinder.txt: "# Abschnitt", darunter "w<ID>|Name") ----
+  //      Name kommt aus der Liste, Bild + Preis von Litbuy (Weidian-Hauptbild), Kategorie nach Produktart.
+  {
+    const lines = (await fs.readFile(path.join(ROOT, 'stylesfinder.txt'), 'utf8').catch(() => '')).split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+    const P = { w: 'weidian', t: 'taobao', a: '1688' };
+    let shop = 'StylesFinder', n = 0;
+    if (lines.length) console.log(`\n== StylesFinder: ${lines.filter((l) => !l.startsWith('#')).length} ==`);
+    for (const line of lines) {
+      if (line.startsWith('#')) { const h = line.slice(1).trim(); if (h && !/^StylesFinder-Finds/i.test(h)) shop = h + ' Finds'; continue; }
+      const [ref, given] = line.split('|');
+      const platform = P[ref[0]]; const id = ref.slice(1);
+      if (!platform || !id) continue;
+      const key = `sf:${platform}:${id}`;
+      let c = cache[key];
+      if (!c) {
+        if (timeUp()) continue;
+        const info = await litbuyInfo(platform, id);
+        await sleep(400);
+        if (!info || !info.img) { cache[key] = { skip: true, reason: 'nicht bei Litbuy gefunden' }; continue; }
+        const file = `sf-${platform}-${id.replace(/[^\w-]/g, '').slice(-40)}.jpg`;
+        const img = await saveImage(await get(info.img, { binary: true }), file, cfg.imageSize);
+        const name = (given || tidyName(info.title)).trim().slice(0, 120);
+        c = cache[key] = { name, cny: info.cny, ref: { platform, id }, cat: guessCategory(name, /\b(watch(es)?|aquanauts?|gmt|whoop|cardholders?|key holder|clutch|briefcases?|duffle ?bags?|dufflebag|suitcases?|umbrella|gloves?|keys)\b/i.test(name) ? 'acc' : 'other'), img, firstSeen: new Date().toISOString().slice(0, 10) };
+        console.log(`  + [${c.cat}] ${name}`);
+        if (++n % 25 === 0) await fs.writeFile(CACHE, JSON.stringify(cache, null, 1));
+      }
+      if (c.skip) continue;
+      products.push({
+        id: key, seller: shop, category: c.cat, brand: '', name: c.name,
+        priceCny: c.cny, priceEur: c.cny ? Math.round(c.cny * cfg.cnyToEur) : null,
+        img: c.img, firstSeen: c.firstSeen, ...links(cfg, platform, id)
+      });
+    }
+  }
+
   // ---- Archive-Finds (archive.txt: "# Verkäufer" als Überschrift, darunter eine Zeile pro Produkt, w=weidian, t=taobao, a=1688) ----
   {
     const lines = (await fs.readFile(path.join(ROOT, 'archive.txt'), 'utf8').catch(() => '')).split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
