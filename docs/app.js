@@ -380,6 +380,28 @@
     const cs = shownCats().slice(0, limit || 99);
     return `<div class="cbgrid">${cs.map((c) => { const im = catImg(c); return `<a class="cb" href="#/k/${c}"${im ? ` style="--bg:url('${im}')"` : ''}><b>${esc(CAT[c])}</b><small>${catCount(c)} ${c === 'outfits' ? 'Looks' : 'Produkte'}</small><i>→</i></a>`; }).join('')}</div>`;
   }
+  // ---------- „Entdecken“: Style-Karten wie bei StylesFinder (großes Bild + 3 Produkte) ----------
+  const STYLE_ORDER = ['women', 'oldmoney', 'archive', 'outfits', 'shoes', 'jackets', 'hoodies', 'tees', 'pants', 'shorts', 'acc', 'other'];
+  function styleCard(c) {
+    const pool = c === 'outfits' ? OUTFITS.flatMap((o) => o.items).map((id) => BYID.get(id)).filter((p) => p && p.img) : U(ALL.filter((p) => p.category === c && p.img));
+    if (!pool.length) return '';
+    const popSet = new Set(POPULAR);
+    const ranked = [...pool.filter((p) => popSet.has(p.id)), ...pool.filter((p) => !popSet.has(p.id))];
+    const three = []; const seen = new Set();
+    for (const p of ranked) { if (!seen.has(p.img)) { seen.add(p.img); three.push(p); } if (three.length === 3) break; }
+    const v = pool.map(usd).filter((x) => x > 0);
+    const info = c === 'outfits' ? `${OUTFITS.length} Looks` : v.length ? `$${Math.max(1, Math.floor(Math.min(...v)))} – $${Math.ceil(Math.max(...v))}` : `${pool.length} Produkte`;
+    const im = catImg(c);
+    return `<div class="sty"><a class="bg" href="#/k/${c}" aria-label="${esc(CAT[c])} ansehen"${im ? ` style="background-image:url('${im}')"` : ''}></a>
+      <div class="th">${three.map((p) => `<a href="${esc(link(p))}" target="_blank" rel="noopener" data-id="${esc(p.id)}" title="${esc(nice(p.name))}"><img loading="lazy" src="${S.base}${esc(p.img)}" alt="${esc(nice(p.name))}"></a>`).join('')}</div>
+      <a class="ft" href="#/k/${c}"><span><b>${esc(CAT[c])}</b><small>${info}</small></span><i>→</i></a></div>`;
+  }
+  function stylesRow() {
+    const cards = STYLE_ORDER.filter((c) => catCount(c) > 0).map(styleCard).join('');
+    return cards ? `<section class="stysec"><div class="sechead"><div><div class="kick2">Entdecken</div><h2 class="sec">Styles &amp; Kategorien</h2></div><a class="btn ghost" href="#/kat">Alle ansehen →</a></div>
+      <div class="scroll styrow">${cards}</div></section>` : '';
+  }
+
   function catsPage() {
     const extra = [['#/neu', 'Neu heute', catImg('shoes')], ['#/beliebt', 'Deals & Beliebt', catImg('jackets')], ['#/merkliste', 'Merkliste', catImg('hoodies')]];
     const cf = crFinds();
@@ -473,25 +495,20 @@
     const mine = U(ALL.filter((p) => p.mine));
     const cf = crFinds();
     const rows = ORDER.filter((c) => c !== 'women' && c !== 'outfits').map((c) => [c, U(ALL.filter((p) => p.category === c))]).filter(([, l]) => l.length);
+    const catRow = (c, l) => `<section><div class="sechead"><div><div class="kick2">Kategorie</div><h2 class="sec">${esc(CAT[c] || c)}</h2></div><a class="btn ghost" href="#/k/${c}">Alle ${l.length} ansehen →</a></div>
+      <div class="scroll">${l.slice(0, 14).map((p) => card(p)).join('')}</div></section>`;
     return `${S.creator ? creatorBlock() : `${slider()}`}
-    <section class="cbsec"><div class="sechead"><h2 class="sec">Kategorien</h2><a class="btn ghost" href="#/kat">Alle ansehen →</a></div>${catBanners(6)}</section>
+    ${stylesRow()}
+    ${today.length ? `<section id="finds"><div class="sechead"><div><div class="kick2">Frisch reingekommen</div><h2 class="sec">Neu heute</h2></div><a class="btn ghost" href="#/neu">Alle ${today.length} ansehen →</a></div>
+      <div class="scroll">${today.slice(0, 14).map((p) => card(p, true)).join('')}</div></section>` : `<section id="finds"><div class="sechead"><div><div class="kick2">Frisch reingekommen</div><h2 class="sec">Neu</h2></div></div><div class="scroll">${fresh.map((p) => card(p, true)).join('')}</div></section>`}
+    ${pop.length ? `<section><div class="sechead"><div><div class="kick2">Am meisten geklickt</div><h2 class="sec">Beliebt</h2></div><a class="btn ghost" href="#/beliebt">Alle ansehen →</a></div><div class="scroll">${pop.map((p) => card(p)).join('')}</div></section>` : ''}
     ${S.creator ? '' : creatorsRow()}
-    ${today.length ? `<section id="finds"><div class="sechead"><h2 class="sec">Neu heute</h2><a class="btn ghost" href="#/neu">Alle ${today.length} ansehen →</a></div>
-      <div class="scroll">${today.slice(0, 14).map((p) => card(p, true)).join('')}</div></section>` : ''}
-    ${pop.length ? `<section><h2 class="sec">Beliebt</h2><div class="scroll">${pop.map((p) => card(p)).join('')}</div></section>` : ''}
-    ${OUTFITS.length ? `<section><div class="sechead"><h2 class="sec">Outfits</h2><a class="btn ghost" href="#/k/outfits">Alle Outfits →</a></div>
-      <div class="ogrid">${OUTFITS.slice(0, 4).map(outfitCard).join('')}</div></section>` : ''}
-    ${women.length ? `<section class="women"><div class="top"><div><div class="kicker">Für sie</div><h2>Women</h2>
-      <p class="muted">${women.length} Finds: Taschen, Schuhe, Schmuck, Jacken und mehr.</p></div>
-      <a class="btn" href="#/k/women">Alle ansehen →</a></div>
-      <div class="subs">${subs.map((s) => `<button class="chip ${s === wsub ? 'on' : ''}" data-wsub="${esc(s)}">${esc(s)}</button>`).join('')}</div>
-      <div class="grid">${wl.map((p) => card(p)).join('')}</div></section>` : ''}
     ${cf ? (cf.items.length ? `<section class="row">${crTile(cf)}
-      <div class="scroll">${cf.items.slice(0, 14).map((p) => card(p)).join('')}</div></section>` : '') : mine.length ? `<section class="row">${tile('mine', mine.length + ' Produkte, selbst bestellt')}
-      <div class="scroll">${mine.slice(0, 14).map((p) => card(p)).join('')}</div></section>` : ''}
-    ${today.length ? '' : `<section id="finds"><h2 class="sec">Neu reingekommen</h2><div class="scroll">${fresh.map((p) => card(p, true)).join('')}</div></section>`}
-    ${rows.map(([c, l]) => `<section class="row">${tile(c, l.length + ' Produkte')}
-      <div class="scroll">${l.slice(0, 14).map((p) => card(p)).join('')}</div></section>`).join('')}`;
+      <div class="scroll">${cf.items.slice(0, 14).map((p) => card(p)).join('')}</div></section>` : '') : mine.length ? catRow('mine', mine) : ''}
+    ${OUTFITS.length ? `<section><div class="sechead"><div><div class="kick2">Komplette Looks</div><h2 class="sec">Outfits</h2></div><a class="btn ghost" href="#/k/outfits">Alle Outfits →</a></div>
+      <div class="ogrid">${OUTFITS.slice(0, 4).map(outfitCard).join('')}</div></section>` : ''}
+    ${women.length ? catRow('women', wl.length ? U(women) : women) : ''}
+    ${rows.map(([c, l]) => catRow(c, l)).join('')}`;
   }
 
   function list(title, items, groups, extra) {

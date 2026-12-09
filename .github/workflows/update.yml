@@ -4,6 +4,9 @@ on:
   schedule:
     - cron: '17 4 * * *'   # jeden Tag ca. 5:17 Uhr deutscher Zeit
   workflow_dispatch:        # Button "Run workflow" zum manuellen Starten
+  push:                     # läuft auch sofort, wenn eine Produktliste geändert wird
+    branches: [main]
+    paths: ['stylesfinder.txt', 'archive.txt', 'orders.txt', 'config.json']
 
 permissions:
   contents: write

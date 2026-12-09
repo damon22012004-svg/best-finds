@@ -253,3 +253,21 @@ body.noscroll{overflow:hidden}
 
 .coin.cav2{background-size:cover;background-position:center;transform:none;border:4px solid var(--accent);right:16px;top:16px;width:110px;height:110px}
 @media(min-width:760px){.coin.cav2{right:90px;top:50%;width:240px;height:240px;transform:translateY(-50%)}}
+/* Entdecken: Style-Karten (großes Bild + 3 Produkte) */
+.kick2{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.styrow{gap:16px;scroll-snap-type:x mandatory}
+.sty{flex:0 0 300px;position:relative;border-radius:22px;overflow:hidden;background:var(--card);border:1px solid var(--line);display:flex;flex-direction:column;scroll-snap-align:start;transition:transform .2s,border-color .2s}
+.sty:hover{transform:translateY(-3px);border-color:var(--accent)}
+.sty .bg{display:block;height:230px;background:#1A1A1E center/cover no-repeat;position:relative}
+.sty .bg:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 40%,var(--card) 100%)}
+.sty .th{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:0 12px;margin-top:-62px;position:relative;z-index:1}
+.sty .th a{aspect-ratio:1;border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 8px 20px rgba(0,0,0,.45);display:block;transition:transform .15s}
+.sty .th a:hover{transform:scale(1.05)}
+.sty .th img{width:100%;height:100%;object-fit:cover;display:block}
+.sty .ft{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px 16px;color:var(--text);text-decoration:none}
+.sty .ft b{display:block;font-family:Archivo,sans-serif;font-weight:900;text-transform:uppercase;font-size:20px;line-height:1.1}
+.sty .ft small{display:block;color:var(--muted);font-size:13px;margin-top:3px}
+.sty .ft i{width:38px;height:38px;border-radius:999px;border:1px solid var(--line);display:inline-flex;align-items:center;justify-content:center;font-style:normal;flex:none;transition:.15s}
+.sty:hover .ft i{background:var(--accent);color:#0B0B0C;border-color:var(--accent)}
+@media (max-width:640px){.sty{flex-basis:78vw}.sty .bg{height:190px}.sty .ft b{font-size:18px}}
+.styrow{align-items:flex-start}
