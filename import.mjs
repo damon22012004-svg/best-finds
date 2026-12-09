@@ -507,7 +507,7 @@ async function main() {
       }
       if (c.skip) continue;
       products.push({
-        id: key, seller: shop, category: c.cat, brand: '', name: c.name,
+        id: key, seller: shop, category: 'oldmoney', sub: ({ shoes: 'Schuhe', jackets: 'Jacken', hoodies: 'Hoodies & Strick', tees: 'T-Shirts & Hemden', pants: 'Hosen', shorts: 'Shorts', acc: 'Accessoires, Taschen & Uhren', other: 'Lifestyle & Deko' })[c.cat] || 'Sonstiges', brand: '', name: c.name,
         priceCny: c.cny, priceEur: c.cny ? Math.round(c.cny * cfg.cnyToEur) : null,
         img: c.img, firstSeen: c.firstSeen, ...links(cfg, platform, id)
       });

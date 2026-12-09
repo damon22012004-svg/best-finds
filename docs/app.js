@@ -3,8 +3,8 @@
 (function () {
   const S = Object.assign({ agent: 'Litbuy', accent: '#FFD21F', base: './', code: 'DAMON', signup: '#', linkKey: 'litbuy', track: '' }, window.SITE || {});
   document.documentElement.style.setProperty('--accent', S.accent);
-  const CAT = { mine: 'Damons Orders', women: 'Women', outfits: 'Outfits', archive: 'Archive', shoes: 'Schuhe', jackets: 'Jacken', hoodies: 'Hoodies', tees: 'T-Shirts', pants: 'Hosen', shorts: 'Shorts', acc: 'Caps & Accessoires', other: 'Home & Lifestyle' };
-  const ORDER = ['women', 'outfits', 'archive', 'shoes', 'jackets', 'hoodies', 'tees', 'pants', 'shorts', 'acc', 'other'];
+  const CAT = { mine: 'Damons Orders', women: 'Women', outfits: 'Outfits', archive: 'Archive', oldmoney: 'Old Money & Grish', shoes: 'Schuhe', jackets: 'Jacken', hoodies: 'Hoodies', tees: 'T-Shirts', pants: 'Hosen', shorts: 'Shorts', acc: 'Caps & Accessoires', other: 'Home & Lifestyle' };
+  const ORDER = ['women', 'outfits', 'archive', 'oldmoney', 'shoes', 'jackets', 'hoodies', 'tees', 'pants', 'shorts', 'acc', 'other'];
   const TILE_IMG = { mine: 1, outfits: 1, archive: 1, shoes: 1, jackets: 1, hoodies: 1, tees: 1, pants: 1, shorts: 1, acc: 1, other: 1 };
   const PAGE = 48;
   const app = document.getElementById('app');
@@ -187,7 +187,7 @@
   const CLOTHES = new Set(['jackets', 'hoodies', 'tees', 'pants', 'shorts', 'archive']);
   const WOMEN_SUBS = /jacke|sweater|polo|kleid|rock|top|shorts|hoodie|hose|t-shirt/i;
   const NO_SIZE = /\b(cap|hat|beanie|belt|bag|wallet|sock|glasses|ring|necklace|bracelet|shoe|sneaker|boot)s?\b|帽|包|袜|皮带|眼镜|鞋|靴/i;
-  function needsSize(p) { return (CLOTHES.has(p.category) || (p.category === 'women' && WOMEN_SUBS.test(p.sub || ''))) && !NO_SIZE.test(p.name || ''); }
+  function needsSize(p) { return (CLOTHES.has(p.category) || (p.category === 'oldmoney' && /Jacken|Hoodies|T-Shirts|Hosen|Shorts/.test(p.sub || '')) || (p.category === 'women' && WOMEN_SUBS.test(p.sub || ''))) && !NO_SIZE.test(p.name || ''); }
   const RULER = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M3 15.5 15.5 3 21 8.5 8.5 21z"/><path d="M7 12l2 2M10 9l2 2M13 6l2 2"/></svg>';
   let SIZES = null;
   const loadSizes = () => SIZES ? Promise.resolve(SIZES) : fetch(S.base + 'data/sizes.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : {})).catch(() => ({})).then((d) => (SIZES = d));
@@ -352,7 +352,7 @@
       <a class="btn" href="${esc(SIGNUP)}" target="_blank" rel="noopener">Registrieren</a>
     </div><nav class="cats" aria-label="Kategorien">
       <a class="chip ${route === 'neu' ? 'on' : 'hl'}" href="#/neu">Neu heute</a>
-      ${cats.map((c) => `<a class="chip ${route === 'k/' + c ? 'on' : c === 'women' || c === 'archive' ? 'hl' : ''}" href="#/k/${c}">${CAT[c]}</a>`).join('')}
+      ${cats.map((c) => `<a class="chip ${route === 'k/' + c ? 'on' : c === 'women' || c === 'archive' || c === 'oldmoney' ? 'hl' : ''}" href="#/k/${c}">${CAT[c]}</a>`).join('')}
     </nav>${catIcons()}</div></header>`;
   }
 
@@ -405,7 +405,7 @@
 
   // ---------- Finds der Creator-Seite (statt "Damons Orders") ----------
   // eigene Picks zuerst, dann eine feste Zufallsauswahl: Creatorinnen nur Women, Creator nur Herren-Kategorien
-  const MEN = ['jackets', 'hoodies', 'tees', 'pants', 'shorts', 'shoes', 'acc', 'archive'];
+  const MEN = ['jackets', 'hoodies', 'tees', 'pants', 'shorts', 'shoes', 'acc', 'archive', 'oldmoney'];
   let CF;
   const gen = (n) => (/[sxzß]$/i.test(n) ? n + '’' : n + 's');
   function crFinds() {
@@ -581,7 +581,7 @@
     else if (r.startsWith('o/')) body = outfitPage(decodeURIComponent(r.slice(2)));
     else if (r.startsWith('k/')) {
       const c = r.slice(2);
-      body = c === 'mine' && crFinds() ? list(crFinds().title, crFinds().items, crFinds().group) : c === 'mine' ? list('Damons Orders', ALL.filter((p) => p.mine), (p) => CAT[p.category] || 'Sonstiges') : list(CAT[c] || c, ALL.filter((p) => p.category === c), c === 'women' || c === 'archive' ? (p) => p.sub || 'Sonstiges' : group);
+      body = c === 'mine' && crFinds() ? list(crFinds().title, crFinds().items, crFinds().group) : c === 'mine' ? list('Damons Orders', ALL.filter((p) => p.mine), (p) => CAT[p.category] || 'Sonstiges') : list(CAT[c] || c, ALL.filter((p) => p.category === c), c === 'women' || c === 'archive' || c === 'oldmoney' ? (p) => p.sub || 'Sonstiges' : group);
     } else if (r === 'neu') {
       const day = newestDay();
       const d = day ? new Date(day + 'T12:00').toLocaleDateString('de-DE', { day: 'numeric', month: 'long' }) : '';
