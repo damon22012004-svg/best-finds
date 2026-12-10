@@ -5,6 +5,10 @@ on:
     workflows: ['Produkte aktualisieren']
     types: [completed]
   workflow_dispatch:                  # Button "Run workflow" zum manuellen Starten
+    inputs:
+      minutes:
+        description: 'Maximale Minuten'
+        default: '200'
 
 permissions:
   contents: write
@@ -32,7 +36,7 @@ jobs:
       - name: Echte Fotos aus den Yupoo-Alben holen
         run: node yupoo-images.mjs
         env:
-          YUPOO_MINUTES: '200'
+          YUPOO_MINUTES: ${{ inputs.minutes || '200' }}
       - name: Änderungen speichern
         run: |
           git config user.name "finds-bot"
