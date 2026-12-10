@@ -12,7 +12,7 @@ import sharp from 'sharp';
 import {
   AutoTokenizer, CLIPTextModelWithProjection, AutoProcessor, CLIPVisionModelWithProjection, RawImage
 } from '@huggingface/transformers';
-import { parseAlbumPhotos } from './import.mjs';
+import { parseAlbumPhotos, parseAlbumList } from './import.mjs';
 import { postprocess } from './postprocess.mjs';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
@@ -101,6 +101,70 @@ async function main() {
     if (buf) usedBy.set(sha(buf), k);
   }
 
+  const changed = new Map();
+
+  // ---- Bestellungen/Creator-Finds von diesen Verkäufern (Bild kam von Litbuy = oft nur Text-Kachel) ----
+  //      Artikelnummer aus dem Titel holen, im Yupoo des Verkäufers suchen, bestes Foto aus dem Album nehmen.
+  const norm = (x) => String(x || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  const sellerOf = (shop) => sellers.find((s) => (s.shopAliases || [s.name]).some((a) => norm(shop).startsWith(norm(a))));
+  const codesFrom = (name) => {
+    const t = String(name || '').replace(/\(\d+\s*CNY\)/i, '');
+    const id = t.match(/Item\s*ID\s*:?\s*([A-Za-z]{0,3}\d{3,})/i);
+    if (id) return [id[1]];
+    const m = t.match(/\b([A-Za-z]{0,2}\d[A-Za-z0-9]*\d[A-Za-z]{0,2}(?:-\d+[A-Za-z]{0,2})?)\b/);
+    if (!m) return [];
+    const full = m[1], base = full.split('-')[0];
+    return [...new Set([full, base, base.replace(/[A-Za-z]+$/, '')])].filter((x) => /\d{2,}/.test(x));
+  };
+  const extra = Object.entries(cache).filter(([k, c]) => c && !c.skip && c.shop && c.img && !c.album
+    && c.yupooOrder !== VERSION && sellerOf(c.shop) && !sellers.some((s) => k.startsWith(s.name + ':')));
+  console.log(`== Yupoo-Bilder für Bestellungen/Creator-Finds: ${extra.length} ==`);
+  for (const [k, c] of extra) {
+    const s = sellerOf(c.shop);
+    const base = s.yupoo.replace(/\/+$/, '') + '/';
+    const codes = codesFrom(c.name);
+    let album = null;
+    for (const code of codes) {
+      await sleep(cfg.pauseMs || 1500);
+      const html = await get(`${base}search/album?q=${encodeURIComponent(code)}&uid=1`, { referer: base });
+      if (!html) continue;
+      const digits = code.replace(/\D/g, '');
+      const esc = code.replace(/[-]/g, '\\-');
+      const re = new RegExp(`(^|[^a-z0-9])${esc}([^a-z0-9]|$)`, 'i');
+      const list = parseAlbumList(html);
+      const hit = list.find((a) => re.test(a.title))
+        || list.find((a) => digits.length >= 4 && a.title.replace(/\D+/g, ' ').split(' ').includes(digits));
+      if (hit) { album = new URL(`albums/${hit.id}?uid=1`, base).href; break; }
+    }
+    c.yupooOrder = VERSION;
+    if (!album) { console.log(`  kein Album gefunden: ${k} (${c.name})`); continue; }
+    await sleep(cfg.pauseMs || 1500);
+    const html = await get(album, { referer: base });
+    if (!html) { delete c.yupooOrder; continue; }
+    let best = null;
+    for (const ph of parseAlbumPhotos(html).filter((p) => !(p.w && p.h && (p.w / p.h > 1.6 || p.h / p.w > 2.2))).slice(0, MAX_PHOTOS)) {
+      const buf = await get(ph.url.replace(/\/(small|square|thumb|medium)\.(\w+)$/, '/big.$2'), { referer: base, binary: true })
+        || await get(ph.url, { referer: base, binary: true });
+      if (!buf || buf.length < 5000) continue;
+      let small;
+      try { small = await sharp(buf).resize(cfg.imageSize, cfg.imageSize, { fit: 'contain', background: '#ffffff' }).jpeg({ quality: 76 }).toBuffer(); } catch { continue; }
+      let score = 0;
+      try { score = await productScore(buf); } catch (e) { console.warn('  Bilderkennung:', e.message); }
+      if (!best || score > best.score) best = { score, small };
+      if (score > 0.9) break;
+    }
+    if (!best || best.score < 0.3) { console.log(`  kein klares Produktfoto: ${k} -> ${album}`); continue; }
+    const file = c.img.replace(/^img\//, '').replace(/(-y)?\.jpg$/, '') + '-y.jpg';
+    await fs.writeFile(path.join(IMG_DIR, file), best.small);
+    const old = c.img;
+    c.img = 'img/' + file;
+    c.yupooAlbum = album;
+    changed.set(k, c.img);
+    if (old !== c.img) await fs.unlink(path.join(SITE, old)).catch(() => {});
+    console.log(`  ✓ ${k} (${c.name}) -> ${album}`);
+  }
+  await fs.writeFile(CACHE, JSON.stringify(cache, null, 1));
+
   const todo = [];
   for (const s of sellers) {
     for (const [k, c] of Object.entries(cache)) {
@@ -111,7 +175,6 @@ async function main() {
   }
   console.log(`== Yupoo-Bilder: ${todo.length} Produkte von ${sellers.map((s) => s.name).join(', ')} ==`);
 
-  const changed = new Map();
   let n = 0, weak = 0;
   for (const k of todo.slice(0, limit)) {
     if (Date.now() > end) { console.log('Zeit um – Rest kommt beim nächsten Lauf'); break; }

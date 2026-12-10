@@ -30,6 +30,7 @@
     {
       "name": "TopHotFashion",
       "yupooImages": true,
+      "shopAliases": ["tophot"],
       "yupoo": "https://tophotfashion.x.yupoo.com",
       "category": "auto",
       "skipCategories": [
@@ -70,6 +71,8 @@
     },
     {
       "name": "Premium888",
+      "yupooImages": true,
+      "shopAliases": ["premium888"],
       "yupoo": "https://premium888.x.yupoo.com",
       "category": "auto",
       "skipCategories": [
