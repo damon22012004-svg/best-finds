@@ -480,7 +480,7 @@ async function main() {
   }
 
   // ---- StylesFinder-Finds (stylesfinder.txt: "# Abschnitt", darunter "w<ID>|Name") ----
-  //      Name kommt aus der Liste, Bild + Preis von Litbuy (Weidian-Hauptbild), Kategorie nach Produktart.
+  //      Name kommt aus der Liste, Bild + Preis von GoodsQC (Litbuy blockt automatische Abfragen), Kategorie nach Produktart.
   {
     const lines = (await fs.readFile(path.join(ROOT, 'stylesfinder.txt'), 'utf8').catch(() => '')).split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
     const P = { w: 'weidian', t: 'taobao', a: '1688' };
@@ -493,11 +493,12 @@ async function main() {
       if (!platform || !id) continue;
       const key = `sf:${platform}:${id}`;
       let c = cache[key];
-      if (!c) {
+      // Nicht gefundene Produkte höchstens einmal pro Tag neu versuchen
+      if (!c || (c.skip && c.retry !== new Date().toISOString().slice(0, 10))) {
         if (timeUp()) continue;
-        const info = await litbuyInfo(platform, id);
-        await sleep(400);
-        if (!info || !info.img) { cache[key] = { skip: true, reason: 'nicht bei Litbuy gefunden' }; continue; }
+        const info = await goodsqcInfo(platform, id);
+        await sleep(800);
+        if (!info || !info.img) { cache[key] = { skip: true, retry: new Date().toISOString().slice(0, 10), reason: 'nicht bei GoodsQC gefunden' }; console.warn('  nicht gefunden:', key); continue; }
         const file = `sf-${platform}-${id.replace(/[^\w-]/g, '').slice(-40)}.jpg`;
         const img = await saveImage(await get(info.img, { binary: true }), file, cfg.imageSize);
         const name = (given || tidyName(info.title)).trim().slice(0, 120);
@@ -673,7 +674,7 @@ async function main() {
   // ---- Preise in Dollar direkt von Litbuy (so wie Litbuy sie anzeigt) ----
   const priceEnd = deadline + (cfg.priceMinutes || 25) * 60000;   // passt noch ins GitHub-Zeitlimit
   const maxAge = (cfg.priceMaxAgeDays || 14) * 864e5;
-  const todo = products.filter((p) => !p.by && cache[p.id] && (!cache[p.id].lb || !cache[p.id].usdDate || Date.now() - Date.parse(cache[p.id].usdDate) > maxAge))
+  const todo = products.filter((p) => !p.by && !p.id.startsWith('sf:') && cache[p.id] && (!cache[p.id].lb || !cache[p.id].usdDate || Date.now() - Date.parse(cache[p.id].usdDate) > maxAge))
     .sort((a, b) => (cache[a.id].usdDate || '').localeCompare(cache[b.id].usdDate || ''));
   console.log(`\n== Litbuy-Preise: ${todo.length} offen ==`);
   let priced = 0;
